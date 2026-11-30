@@ -1,2 +1,16 @@
-- Write blog posts for the other projects already built (phone-kvm is done). Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`) and the project repositories.
+- Unpublished posts: a post about a project still in progress is written and kept on the blog, but only Shmuel sees it, signed in with Google through the personal Supabase. That sign-in is being built in a separate session; until it lands, such posts stay `draft: true`. Publish each one when its project is done.
+- Blog posts. Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`, `~/.codex/session_index.jsonl`) and the project repositories.
+  - jachnun-heaven: a path-traced heaven of jachnun, built as code in Blender.
+  - photo-search: the Google Photos Takeout pipeline and local search.
+  - eleos: an agent harness.
+  - flight-data (short): during the war with Iran every airline promised flights and cancelled at the last minute; OpenSky's actual arrivals and departures showed which ones really flew, so I knew whom to book.
+  - safe-phone: unpublished until the project is done.
+  - Series, how agents run my life:
+    - The overview.
+    - The personal MCP and its shell tool: Claude Code and Codex run any command through it, without a permission prompt per command or their guardrail rules.
+    - The phone app that forwards my calls and messages to the agents reliably, so they can always get a two-factor code.
+    - google-automation: my own Google CLI behind the MCP for Calendar, Gmail, Drive and the rest. I own it and set its granularity; one Supabase sign-in instead of a new connector per service.
+    - arnona-bot.
+    - Taxes, with the bank records automation. Don't mention filing late.
+    - meat4pets: a recurring manual order with no API, turned into something an agent does, and can schedule.
 - Homepage desk scene: rebuild it to look real (materials, lighting, phone rendering, moving around the scene) within about 1 MB, shown only on fast connections; the sentence page stays the first paint and the low-bandwidth page.
