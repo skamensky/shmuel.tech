@@ -1,3 +1,2 @@
-- Email service email.shmuel.tech
 - Write blog posts for the other projects already built (phone-kvm is done). Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`) and the project repositories.
 - Homepage desk scene: rebuild it to look real (materials, lighting, phone rendering, moving around the scene) within about 1 MB, shown only on fast connections; the sentence page stays the first paint and the low-bandwidth page.
