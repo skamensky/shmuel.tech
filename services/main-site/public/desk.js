@@ -95,12 +95,16 @@ const pick = [], boxes = {};
 const [model] = await Promise.all([boot.glb.then(parse), reflections().catch(() => {})]).catch(() => [null]);
 if (!model) { boot.plain(); throw new Error("desk skipped"); }
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const slots = {};   // picture name -> every [material, property] that shows it, for when the sharp one arrives
 model.scene.traverse(o => {
   if (!o.isMesh) return;
   const hot = o.name.split("_")[0];
   if (DRAWN[o.name]) o.material = DRAWN[o.name]();
   else if (o.name === "room") o.material = new THREE.MeshBasicMaterial({ map: o.material.emissiveMap });   // walls need no reflections
   else if (o.material.emissiveMap) { o.material.emissiveMap.anisotropy = Math.min(8, maxAniso); o.material.envMapIntensity = 0.9; }
+  for (const k of ["map", "emissiveMap", "roughnessMap", "metalnessMap"]) {
+    const t = o.material[k]; if (t?.name) (slots[t.name] ||= []).push([o.material, k]);
+  }
   if (PAGE[hot]) { o.userData.hot = hot; pick.push(o); boxes[hot] = (boxes[hot] || new THREE.Box3()).expandByObject(o); }
 });
 scene.add(model.scene);
@@ -242,8 +246,21 @@ requestAnimationFrame(() => root.classList.add("ready"));     // the canvas shar
 addEventListener("resize", () => { size(); if (!root.classList.contains("moved") || fly) route(1); kick(); });
 addEventListener("hashchange", () => route());
 
+// ---------------------------------------------------------------- then the sharp pictures, the most visible first
+// One at a time, so each arrives as soon as it can instead of all of them sharing the line and landing together.
+// A picture that fails leaves the soft one in place.
+async function sharpen(name) {
+  if (!slots[name]) return;
+  const r = await fetch(`/desk/${name}${boot.small ? "-s" : ""}.webp?3`); if (!r.ok) return;
+  const img = await createImageBitmap(await r.blob(), { premultiplyAlpha: "none" });   // decoded off the main thread
+  const old = slots[name][0][0][slots[name][0][1]], t = new THREE.Texture(img);
+  for (const k of ["flipY", "colorSpace", "channel", "wrapS", "wrapT", "magFilter", "minFilter", "anisotropy"]) t[k] = old[k];
+  t.needsUpdate = true; renderer.initTexture(t);
+  for (const [m, k] of slots[name]) m[k] = t;
+  old.dispose(); old.source.data?.close?.(); kick();
+}
 // ---------------------------------------------------------------- then the carving at full detail
-boot.pull(boot.small ? "/foot-s.glb?2" : "/foot.glb?2", boot.small ? 2.6e6 : 9.8e6, 90).then(parse).then(full => {
+const carving = () => boot.pull(boot.small ? "/foot-s.glb?3" : "/foot.glb?3", boot.small ? 1361688 : 7090204, 90).then(parse).then(full => {
   const foot = full.scene.getObjectByName("foot"); if (!foot) return;
   const m = foot.material; m.envMapIntensity = 0.9; m.emissiveMap.anisotropy = Math.min(8, maxAniso);
   Object.assign(m, { transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -1 });
@@ -257,3 +274,9 @@ boot.pull(boot.small ? "/foot-s.glb?2" : "/foot.glb?2", boot.small ? 2.6e6 : 9.8
     kick();
   })(t0);
 }).catch(() => {});
+
+(async () => {
+  for (const name of ["desk_light", "room_light", "props_light", "foot_light_small", "desk_rough", "props_rough", "room_rough"])
+    await sharpen(name).catch(() => {});
+  carving();
+})();

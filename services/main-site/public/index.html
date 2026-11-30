@@ -17,22 +17,29 @@
   if (!force && (q.has("plain") || net.saveData || /2g/.test(net.effectiveType || "") || matchMedia("(prefers-reduced-data: reduce)").matches)) return;
   root.className = "d";
   const small = matchMedia("(max-width: 760px), (pointer: coarse)").matches || navigator.deviceMemory <= 4;
-  const stop = new AbortController, plain = () => { stop.abort(); root.className = "skipped"; };
-  // limit: the most seconds this file may take. After two seconds the measured speed says whether it will make it.
-  const pull = async (url, guess, limit) => {
-    const t0 = performance.now(), quiet = force || setTimeout(() => stop.abort(), 6000);
+  const plain = () => { root.className = "skipped"; };
+  // limit: the most seconds this file may take. A new connection starts slow and the file shares it with
+  // three.js at first, so the measured speed only decides after eight seconds, and only against a generous
+  // limit: the sentence page is already usable meanwhile. size: the file's own size, since compressed
+  // responses do not say it.
+  const pull = async (url, size, limit) => {
+    const stop = new AbortController, t0 = performance.now(), quiet = force || setTimeout(() => stop.abort(), 15000);
     const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw new Error(url);
-    const total = +r.headers.get("content-length") || guess, parts = []; let got = 0;
+    const parts = []; let got = 0;
     for (const body = r.body.getReader();;) {
       const { done, value } = await body.read(); if (done) break;
       clearTimeout(quiet); parts.push(value); got += value.length;
       const s = (performance.now() - t0) / 1000;
-      if (!force && s > 2 && s + (total - got) / (got / s) > limit) { stop.abort(); throw new Error("slow"); }
+      if (!force && s > 8 && s +(size - got) / (got / s) > limit) { stop.abort(); throw new Error("slow"); }
     }
     return new Blob(parts).arrayBuffer();
   };
-  window.desk = { small, pull, plain, glb: pull(small ? "/desk-s.glb?2" : "/desk.glb?2", small ? 1e6 : 2.2e6, 10) };
+  // Only the first file is waited for: every shape in the scene with soft pictures. The sharp pictures
+  // and the full carving follow it and improve the scene as they land.
+  window.desk = { small, pull, plain, glb: pull("/desk.glb?3", 734444, 45) };
   desk.glb.catch(plain);
+  for (const m of ["three.module.min.js", "loaders/GLTFLoader.js", "controls/OrbitControls.js", "utils/BufferGeometryUtils.js"])
+    document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: "/vendor/" + m }));
   import("/desk.js").catch(plain);
 })();
 </script>

@@ -1,7 +1,20 @@
 # shmuel.tech and blog.shmuel.tech, served as static files by Caddy on the personal VM.
 # deploy/deploy.sh installs this file as /etc/caddy/sites/shmuel.tech.caddy.
 (shmuel_static) {
-	encode zstd gzip
+	# Caddy's usual list plus model/gltf-binary: the desk's shapes are integers that compress by about a third
+	encode {
+		zstd
+		gzip
+		match {
+			header Content-Type text/*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type application/xml*
+			header Content-Type application/*+xml*
+			header Content-Type image/svg+xml*
+			header Content-Type model/gltf-binary*
+		}
+	}
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
