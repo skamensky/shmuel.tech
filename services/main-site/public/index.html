@@ -41,16 +41,20 @@
   .home { position: fixed; right: clamp(22px, 5vw, 72px); top: clamp(22px, 5vw, 72px); font-size: 15px; color: var(--soft); display: none; }
   .t:target ~ main .home { display: block; }
   .detail { display: none; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(18px, 4vw, 64px); align-items: center; }
-  #phone-kvm:target ~ main .d-kvm, #spawnkit:target ~ main .d-spawnkit, #formql:target ~ main .d-formql, #carved-foot:target ~ main .d-foot { display: grid; animation: in .35s both; }
+  #phone-kvm:target ~ main .d-kvm, #spawn-kit:target ~ main .d-spawnkit, #form-ql:target ~ main .d-formql, #form-ql-advanced:target ~ main .d-formql, #carved-foot:target ~ main .d-foot { display: grid; animation: in .35s both; }
   .p:target ~ main { grid-template-rows: auto 1fr; }
   .p:target ~ main .low { align-self: center; }
   .detail svg { width: 100%; height: auto; max-height: 46dvh; display: block; }
+  .detail .adv, #form-ql-advanced:target ~ main .detail .basic { display: none; }
+  #form-ql-advanced:target ~ main .detail svg.adv { display: block; }
+  #form-ql-advanced:target ~ main .detail a.adv { display: inline; }
+  .detail svg.adv text { font-size: 8.4px; } .detail svg.adv .tb { font-size: 9.5px; font-weight: 700; } .detail svg.adv .k { fill: var(--blue); }
   .detail svg * { vector-effect: non-scaling-stroke; }
   .ln { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .bl { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .fb { fill: var(--blue); } .fi { fill: var(--ink); } .fp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
   .dash { stroke-dasharray: 3 5; }
-  .detail text { font: 500 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--ink); }
+  .detail text { white-space: pre; font: 500 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--ink); }
   .detail h2 { font: 300 clamp(26px, 3.2vw, 46px)/1.1 "Shmuel Serif", "Iowan Old Style", Georgia, serif; letter-spacing: -.02em; margin-bottom: .45em; }
   .detail p { max-width: 34em; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; }
   .detail p + p { margin-top: .7em; color: var(--soft); }
@@ -59,11 +63,11 @@
   .go a:hover { color: var(--blue); }
   .go a + a { color: var(--soft); }
   @media (max-width: 760px) { .detail { grid-template-columns: 1fr; gap: 14px; align-content: start; }
-    .detail svg { max-height: 24dvh; } .detail p { font-size: 15px; line-height: 1.45; } .p:target ~ main h1 { font-size: 21px; } }
+    .detail svg { max-height: 24dvh; } .detail svg.adv { max-height: none; } #form-ql-advanced:target ~ main .detail p + p { display: none; } .detail p { font-size: 15px; line-height: 1.45; } .p:target ~ main h1 { font-size: 21px; } }
   @media (max-width: 600px) { .page li { padding: 9px 0 11px; } .page span { font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
-<i class="t" id="work"></i><i class="t p" id="phone-kvm"></i><i class="t p" id="spawnkit"></i><i class="t p" id="formql"></i><i class="t p" id="carved-foot"></i><i class="t" id="writing"></i><i class="t" id="contact"></i>
+<i class="t" id="work"></i><i class="t p" id="phone-kvm"></i><i class="t p" id="spawn-kit"></i><i class="t p" id="form-ql"></i><i class="t p" id="form-ql-advanced"></i><i class="t p" id="carved-foot"></i><i class="t" id="writing"></i><i class="t" id="contact"></i>
 <main>
   <a class="home" href="#">Close</a>
   <h1>Shmuel Kamensky <a href="#work">builds tools</a> that give software agents real machines, <a href="#writing">writes</a> about what happens, and likes to <a href="#contact">hear from people</a>.</h1>
@@ -71,8 +75,8 @@
     <p class="hint">Pick an underlined word.</p>
     <ul class="page work">
       <li><a href="#phone-kvm"><b>phone-kvm</b><span>Gives an agent a real Android phone, with nothing installed on it.</span></a></li>
-      <li><a href="#spawnkit"><b>Spawnkit</b><span>A development machine you can rebuild from one repository.</span></a></li>
-      <li><a href="#formql"><b>FormQL</b><span>Spreadsheet-style formulas that compile to PostgreSQL.</span></a></li>
+      <li><a href="#spawn-kit"><b>spawn-kit</b><span>A development machine you can rebuild from one repository.</span></a></li>
+      <li><a href="#form-ql"><b>form-ql</b><span>Spreadsheet-style formulas that compile to PostgreSQL.</span></a></li>
       <li><a href="#carved-foot"><b>The carved foot</b><span>A wooden carving rebuilt in 3D from photos, as a test for models.</span></a></li>
     </ul>
     <article class="detail d-kvm">
@@ -100,13 +104,13 @@
         <rect class="fp" x="222" y="82" width="56" height="34" rx="3"/><path class="ln" d="M212 120h76"/><path class="bl" d="M232 94h20M232 104h34"/>
         <rect class="fp" x="228" y="140" width="44" height="40" rx="3"/><path class="ln" d="M228 153h44M228 166h44"/><circle class="fb" cx="236" cy="146.500" r="2"/><circle class="fb" cx="236" cy="159.500" r="2"/><circle class="fb" cx="236" cy="173" r="2"/>
       </svg>
-      <div><h2>Spawnkit</h2>
-        <p>One repository describes a whole development machine: packages, shell, dotfiles, desktop, services and drivers. A fresh Ubuntu or WSL install is rebuilt from it, and every later change to the machine is a commit.</p>
-        <p>It is how I keep my own laptop and servers, and how agents change them: they edit the repository, check the build and apply it, so nothing on the machine is a one-off.</p>
+      <div><h2>spawn-kit</h2>
+        <p>One repository describes a whole development machine. Nix with Home Manager owns the user side: packages, shell, dotfiles, desktop and user services. Ansible owns the Ubuntu host: system packages, drivers and daemons.</p>
+        <p>A fresh Ubuntu or WSL install is rebuilt from it, and every later change is a commit. It is how I keep my own laptop and servers, and how agents change them: edit the repository, check the build, apply.</p>
         <div class="go"><a href="https://github.com/skamensky/spawnkit">See the code on GitHub</a><a href="#work">All work</a></div></div>
     </article>
     <article class="detail d-formql">
-      <svg viewBox="0 0 320 200" role="img" aria-label="A spreadsheet formula becomes a PostgreSQL query">
+      <svg class="basic" viewBox="0 0 320 200" role="img" aria-label="A spreadsheet formula becomes a PostgreSQL query">
         <rect class="fp" x="20" y="24" width="280" height="40" rx="4"/><path class="ln" d="M58 24v40"/><text x="32" y="49" style="font-style:italic">fx</text>
         <text x="70" y="49">=IF(rent &gt; 1000, owner.name, "")</text>
         <path class="bl" d="M160 72v32"/><path class="fb" d="M154 102h12l-6 10z"/>
@@ -114,10 +118,31 @@
         <text x="32" y="141">SELECT CASE WHEN c.rent &gt; 1000</text><text x="32" y="157">  THEN o.name ELSE '' END</text><text x="32" y="173">FROM contract c JOIN owner o …</text>
         <path class="bl" d="M32 177h0"/>
       </svg>
-      <div><h2>FormQL</h2>
+      <svg class="adv" viewBox="0 0 360 262" role="img" aria-label="A long formula that follows two relationships becomes one query with two joins">
+        <rect class="fp" x="6" y="6" width="348" height="74" rx="4"/><path class="ln" d="M34 6v74"/><text x="14" y="30" style="font-style:italic">fx</text>
+        <text x="42" y="22">=IF(AND(<tspan class="k">customer_id__rel</tspan>.repeat_customer = TRUE,</text>
+        <text x="42" y="35">        <tspan class="k">customer_id__rel</tspan>.prior_contract_count &gt; 5,</text>
+        <text x="42" y="48">        actual_days &gt;= 3),</text>
+        <text x="42" y="61">    <tspan class="k">customer_id__rel</tspan>.first_name &amp; " / " &amp;</text>
+        <text x="42" y="74">    <tspan class="k">customer_id__rel.assigned_rep_id__rel</tspan>.first_name, "")</text>
+        <path class="bl" d="M180 84v10"/><path class="fb" d="M175 92h10l-5 8z"/>
+        <rect class="fp" x="6" y="106" width="100" height="40" rx="4"/><text class="tb" x="14" y="122">rental_contract</text><text x="14" y="138">actual_days</text>
+        <rect class="fp" x="136" y="106" width="100" height="40" rx="4"/><text class="tb" x="144" y="122">customer</text><text x="144" y="138">repeat_customer …</text>
+        <rect class="fp" x="266" y="106" width="88" height="40" rx="4"/><text class="tb" x="274" y="122">rep</text><text x="274" y="138">first_name</text>
+        <path class="bl" d="M106 126h22M236 126h22"/><path class="fb" d="M127 121l9 5-9 5zM257 121l9 5-9 5z"/>
+        <path class="bl" d="M180 150v10"/><path class="fb" d="M175 158h10l-5 8z"/>
+        <rect class="fp" x="6" y="172" width="348" height="84" rx="4"/>
+        <text x="14" y="188">SELECT CASE WHEN c.repeat_customer AND c.prior_contract_count &gt; 5</text>
+        <text x="14" y="201">         AND t.actual_days &gt;= 3</text>
+        <text x="14" y="214">       THEN c.first_name || ' / ' || r.first_name ELSE '' END</text>
+        <text x="14" y="227">FROM rental_contract t</text>
+        <text x="14" y="240"><tspan class="k">LEFT JOIN</tspan> customer c ON c.id = t.customer_id</text>
+        <text x="14" y="253"><tspan class="k">LEFT JOIN</tspan> rep r ON r.id = c.assigned_rep_id</text>
+      </svg>
+      <div><h2>form-ql</h2>
         <p>An Excel-like formula language with a real compiler behind it. A formula is parsed, checked against the live database's tables and types, and turned into PostgreSQL, relationships between tables included.</p>
         <p>It comes with a language server and a VS Code extension, so mistakes show while you type, and the compiler also runs in the browser.</p>
-        <div class="go"><a href="https://github.com/skamensky/formql">See the code on GitHub</a><a href="#work">All work</a></div></div>
+        <div class="go"><a href="https://github.com/skamensky/formql">See the code on GitHub</a><a class="basic" href="#form-ql-advanced">Show a harder formula</a><a class="adv" href="#form-ql">Show the simple one</a><a href="#work">All work</a></div></div>
     </article>
     <article class="detail d-foot">
       <svg viewBox="0 0 320 200" role="img" aria-label="Photographs on the left become a three-dimensional foot on the right">
