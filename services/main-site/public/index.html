@@ -120,6 +120,14 @@
   .d .p:target ~ main .low { justify-self: end; align-self: center; width: min(46vw, 620px); }
   .d .detail { grid-template-columns: 1fr; gap: 18px; animation: none !important; }
   .d .detail svg { max-height: 30dvh; }
+  /* The harder formula is a page of code: the panel widens from the right edge toward the middle so it reads at full size. */
+  @media (min-width: 761px) {
+    .d .p:target ~ main .low { transition: width .5s cubic-bezier(.2, .7, .2, 1); }
+    .d #form-ql-advanced:target ~ main .low { width: min(92vw, 1280px); }
+    #form-ql-advanced:target ~ main .detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(20px, 2.5vw, 44px); }
+    #form-ql-advanced:target ~ main .detail svg.adv { max-height: 60dvh; }
+    .d #form-ql-advanced:target ~ main .detail svg.adv { max-height: min(72dvh, 100dvh - 240px); }
+  }
   .d .page { animation: none !important; }
   .d #tags { display: block; position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s .5s; }
   .ready #tags { opacity: 1; }
