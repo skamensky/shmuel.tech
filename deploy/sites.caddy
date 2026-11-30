@@ -1,0 +1,38 @@
+# shmuel.tech and blog.shmuel.tech, served as static files by Caddy on the personal VM.
+# deploy/deploy.sh installs this file as /etc/caddy/sites/shmuel.tech.caddy.
+(shmuel_static) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	@assets path *.glb *.jpg *.jpeg *.png *.webp *.avif *.woff2 *.svg *.ico
+	header @assets Cache-Control "public, max-age=86400"
+}
+
+shmuel.tech {
+	import shmuel_static
+	root * /var/www/shmuel.tech/main
+	respond /health "healthy" 200
+	try_files {path} {path}/ /index.html
+	file_server
+}
+
+www.shmuel.tech {
+	redir https://shmuel.tech{uri} permanent
+}
+
+blog.shmuel.tech {
+	import shmuel_static
+	root * /var/www/shmuel.tech/blog
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+www.blog.shmuel.tech {
+	redir https://blog.shmuel.tech{uri} permanent
+}
