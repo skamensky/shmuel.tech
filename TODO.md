@@ -1,5 +1,3 @@
 - Email service email.shmuel.tech
-- Add description to eachs shmuel-tech.json and add make target to main site to summarize them and their urls
-- Fix detect_changes.py which seems to think everything has changed. Figure out a solution for changed remotes.- Write blog posts for the projects already built, starting with controlling a phone through a camera (phone-kvm). Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`) and the project repositories.
+- Write blog posts for the projects already built, starting with controlling a phone through a camera (phone-kvm). Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`) and the project repositories.
 - Homepage desk scene: rebuild it to look real (materials, lighting, phone rendering, moving around the scene) within about 1 MB, shown only on fast connections; the sentence page stays the first paint and the low-bandwidth page.
-- Remove what Fly.io left behind: `fly.toml` files, `scripts/deploy.py` and its helpers, the `dns-proxy`, `media`, `pg-formula` and `test-service` services if they are not coming back, and their DNS records.

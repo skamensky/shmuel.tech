@@ -1,74 +1,35 @@
-# 🚀 shmuel.tech - Personal Project Platform
+# shmuel.tech
 
-My personal infrastructure for sharing projects, writing, and media through a unified microservices platform with automatic deployment and DNS management.
+The source of [shmuel.tech](https://shmuel.tech) and [blog.shmuel.tech](https://blog.shmuel.tech).
+Both are static files that Caddy serves from the personal VM.
 
-## 🎯 What This Is
+| Path | What it is |
+| --- | --- |
+| `services/main-site/public/` | The homepage, published as it is |
+| `services/main-site/desk-src/` | Builds the homepage's 3D desk: `build.py` bakes it in Blender, `pack.py` turns the bake into the files the page loads |
+| `services/blog/` | The blog, a Hugo site |
+| `deploy/sites.caddy` | The Caddy configuration for both sites |
+| `deploy/deploy.sh` | Publishes to the VM |
+| `deploy/dns.py` | Points the domain's records at the VM |
 
-A sophisticated personal platform that makes it effortless to deploy and share any project I work on. Whether it's a new app, my writing, media files, or experiments - everything gets its own subdomain and deploys automatically.
+## Publishing
 
-## ✨ Key Features
+```bash
+deploy/deploy.sh            # both sites
+deploy/deploy.sh main-site  # shmuel.tech only
+deploy/deploy.sh blog       # blog.shmuel.tech only (builds it with Hugo in Docker)
+deploy/deploy.sh dns        # point shmuel.tech, www and blog at the VM
+```
 
-### 🏗️ **Universal Service Support**
-- **Any Docker Project**: If it runs in Docker, it can be deployed here
-- **Local Services**: Projects that live in this monorepo (like Go apps, static sites)
-- **Remote Services**: My other GitHub repositories deployed directly to subdomains
-- **Unified Interface**: Make commands provide consistent build/deploy experience across all types
+Publishing needs `gcloud` access to the VM. The DNS step reads its Namecheap
+credentials from the personal secret store. CI only checks that the blog builds.
 
-### 🌐 **Automatic Everything**
-- **DNS Management**: New services automatically get `{service}.shmuel.tech` domains
-- **SSL Certificates**: HTTPS works immediately for all services
-- **Deployment**: Single command deploys everything or specific services
-- **DNS Proxy**: Custom solution to work around Namecheap's IP restrictions
+## Working on the blog
 
-### 🧠 **Smart Operations**
-- **Change Detection**: CI only deploys services that actually changed
-- **Parallel Deployment**: Multiple services deploy simultaneously
-- **Health Monitoring**: Built-in health checks for all services
-- **Secret Management**: Environment variables sync across services
+```bash
+docker run --rm -it -p 1313:1313 -v "$PWD/services/blog:/src" -w /src ghcr.io/gohugoio/hugo:latest \
+  server --bind 0.0.0.0 --buildDrafts
+```
 
-## 🌟 What Makes This Special
-
-### **Hybrid Architecture**
-I can deploy both projects that live in this repo and projects from my other GitHub repositories. This means I can:
-- Keep complex projects in their own repositories
-- Still deploy them seamlessly to my personal domain
-- Maintain a unified deployment pipeline for everything
-
-### **DNS Proxy Innovation**
-Namecheap requires whitelisted IP addresses for their API, but cloud deployments have dynamic IPs. I built a custom DNS proxy service that provides a stable IP address and handles all DNS operations automatically.
-
-### **One-Command Sharing**
-From idea to live subdomain in one command. Whether it's a new blog post, a media gallery, or an experimental app - everything gets deployed the same way.
-
-## 🎪 Live Examples
-
-- **Main Site**: Personal homepage and portfolio
-- **Media Service**: Photo and file sharing
-- **Various Projects**: Each gets its own subdomain automatically
-
-## 🔧 What I Can Do
-
-### **Project Management**
-- Create new services instantly with full scaffolding
-- Deploy any of my GitHub repositories as services
-- Remove services cleanly with automatic cleanup
-
-### **Deployment**
-- Deploy everything with one command
-- Deploy only specific services that changed
-- Parallel deployment for speed
-
-### **Infrastructure**
-- Automatic DNS and SSL for new services
-- Health monitoring across all services
-- Unified development environment with Docker Compose
-
-## 🏆 Why This Matters
-
-This platform lets me focus on building rather than infrastructure. Every project I work on can be shared immediately with a clean URL, automatic HTTPS, and professional deployment - whether it's a quick experiment or a major application.
-
-The hybrid approach means I can keep projects in separate repositories when they're complex enough to warrant it, but still deploy them seamlessly through this unified system.
-
----
-
-*Built for effortless project sharing - from local development to live subdomain in one command.* 
+Each post is a page bundle at `services/blog/content/post/<slug>/index.md`, with its
+pictures beside it.
