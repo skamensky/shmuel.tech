@@ -9,7 +9,7 @@ jobs:
   build-blog:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       # Publishing is deploy/deploy.sh, run from a machine that can reach the personal VM.
