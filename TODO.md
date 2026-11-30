@@ -9,7 +9,8 @@
     - The overview.
     - The personal MCP and its shell tool: Claude Code and Codex run any command through it, without a permission prompt per command or their guardrail rules.
     - The phone app that forwards my calls and messages to the agents reliably, so they can always get a two-factor code.
-    - google-automation: my own Google CLI behind the MCP for Calendar, Gmail, Drive and the rest. I own it and set its granularity; one Supabase sign-in instead of a new connector per service.
+    - One sign-in, everything else as tools: the personal MCP (a Supabase Edge Function) is added to any client once, signed in through Supabase OAuth, and carries WhatsApp, lists, file reading and uploads, meat4pets, and the shell on agent-vm and any tailnet machine. No new connector per service.
+    - google-automation: my own Go CLI on my own Google OAuth app, for Gmail, Calendar, Contacts, Drive, Docs, Sheets and the rest. It is not an MCP tool: agents run it themselves, on the laptop or on agent-vm through the MCP's shell, with the refresh token kept in personal secrets. I own the code and the OAuth app, so I decide what it can do, and a missing feature is a code change instead of waiting for a connector.
     - arnona-bot.
     - Taxes, with the bank records automation. Don't mention filing late.
     - meat4pets: a recurring manual order with no API, turned into something an agent does, and can schedule.
