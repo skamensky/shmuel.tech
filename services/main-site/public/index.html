@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f3f5f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f3ff0'/%3E%3C/svg%3E">
 <link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js", "three/addons/": "/vendor/" } }</script>
 <script>
 // The sentence page below is the whole site and needs nothing else. The desk is an extra:
 // it is fetched only when the connection looks able to carry it, its download is timed,
@@ -31,7 +31,7 @@
     }
     return new Blob(parts).arrayBuffer();
   };
-  window.desk = { small, pull, plain, glb: pull(small ? "/desk-s.glb" : "/desk.glb", small ? 1e6 : 2.2e6, 10) };
+  window.desk = { small, pull, plain, glb: pull(small ? "/desk-s.glb?2" : "/desk.glb?2", small ? 1e6 : 2.2e6, 10) };
   desk.glb.catch(plain);
   import("/desk.js").catch(plain);
 })();
@@ -94,8 +94,8 @@
   /* ---- the desk: shown when the connection can carry it (see the script above) ---- */
   #stage, #tags, .plain, .anyway, .bench { display: none; }
   .d #stage { display: block; position: fixed; inset: 0; background: #b9bfbd; overflow: hidden; }
-  #stage i { position: absolute; inset: 0; background: center / cover url(data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAACQBwCdASooABoAPtFWpEyoJKOiNVgMAQAaCWUAxPkwoM8xUAXGI6y/l7L+U1ftTebjsXcE1a2dEojhkg9a8Kh9MxDZHAAA/uqAZR3Cctjtxb7e6C6U+RdfrC4ARuguDWK9OuRMvjKAapqm6DrvvuGiWBlVq/8Z2qRDI8I7WBzZ3h3899ttomV2JW5gnSkaxlCZaAHPApdyE/Ja/78q9rXVj6r42+8pw2qR8JqDNWB3reCmgjHHK5J307OH8FT0KOV2L+Qr0XBgMIGS4i7jsoqrtoVPD+Vw1b/DtYRUcDMm8XraEp9Djdvf3NEAofzC9Ed75sQ4zqF+TBFAF1pLGaYc2NBY+aZPcKDSZcgA); filter: blur(26px); }
-  @media (max-aspect-ratio: 1/1) { #stage i { background-image: url(data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABQBgCdASoUACgAPt1mqFAopSOipWzJEBuJYwCuHYwJQqxm68D2oFe/avcj11BUcleuRX4fYQ1PHzhIAAD+05Us6g1IE8HJiGDQViyVnOYMw50w6c+41yPaz2CF28dR2J2duE8C3KNl6LbGL84XvZmZXu2CJjj9otTx4sBu5AKXFgQb6lJ2qefTOhkPkmPqQeV2u0tQAbCpA8OnXW+3ZXwKoULfrakkOB/AjiQqszKRbOp6PaLMH1PRfAPkc1aIulNCMAAA); } }
+  #stage i { position: absolute; inset: 0; background: center / cover url(data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAACQBwCdASooABoAPtVOokyoI6MiNVv4AQAaiWMAqSc9RVDbnoJ7XD7Tse7qlIzbKWC7ainxO/nmhuZDv4m89CQcYMcl9gAA/tNBotOKYk5lx6V2qvJg1bL0MLzXzx1UDYMa30bxbs303YKJi88VeCynuini+BtwrAx9lvmKJve0h18Hmjnfeij+apLcXEn4IJd1hgLYJTq3YCpxhZp9aIYpQ2dLaM4RlOBFKLaychuOlpv49AOqX4lbkxmAlCGWb19Qwnh/JTMenz1gWMOODMxIbJIscJ+m1jzgLnZYMpavYxiWZi6Ml9TYF2hlgAIrk1qjFngM++LUZS5TMhN8lYT7x885pCuR8LREmWs2F4cVuDWgAAA=); filter: blur(26px); }
+  @media (max-aspect-ratio: 1/1) { #stage i { background-image: url(data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAAAwBgCdASoUACgAPt1oq1GopaOipWmZEBuJYgAD5D2dBEF8l5IAU8o2/TpHlHD1MX+0hEk/MrmLjggAAP7DuUTV8dmtwmAngc67M0sDF3+e/0NF7Q7X9Jftk70klBqvpymUpYQ3uUf0FOs8FptAfdTDrNLkzRGxfJ479vrpNdgVeRZP1jhazEr0AVniLbQfpR51lXuhSiKGHjf9bT+2ObkSDL9ioYHt4op+gMDNBoAMVc/jS/SKbvgmsHlU5DTsG2rKGUsmqAAAAA==); } }
   .d .t:target ~ main h1 { visibility: hidden; }
   #stage canvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; opacity: 0; filter: blur(22px); transition: opacity .9s, filter 1.1s; }
   .ready #stage canvas { opacity: 1; filter: none; }
@@ -168,7 +168,7 @@
       <div><h2>spawn-kit</h2>
         <p>One repository describes a whole development machine. Nix with Home Manager owns the user side: packages, shell, dotfiles, desktop and user services. Ansible owns the Ubuntu host: system packages, drivers and daemons.</p>
         <p>A fresh Ubuntu or WSL install is rebuilt from it, and every later change is a commit. It is how I keep my own laptop and servers, and how agents change them: edit the repository, check the build, apply.</p>
-        <div class="go"><a href="https://github.com/skamensky/spawnkit">See the code on GitHub</a><a href="#work">All work</a></div></div>
+        <div class="go"><a href="https://github.com/skamensky/spawn-kit">See the code on GitHub</a><a href="#work">All work</a></div></div>
     </article>
     <article class="detail d-formql">
       <svg class="basic" viewBox="0 0 320 200" role="img" aria-label="A spreadsheet formula becomes a PostgreSQL query">
@@ -203,7 +203,7 @@
       <div><h2>form-ql</h2>
         <p>An Excel-like formula language with a real compiler behind it. A formula is parsed, checked against the live database's tables and types, and turned into PostgreSQL, relationships between tables included.</p>
         <p>It comes with a language server and a VS Code extension, so mistakes show while you type, and the compiler also runs in the browser.</p>
-        <div class="go"><a href="https://github.com/skamensky/formql">See the code on GitHub</a><a class="basic" href="#form-ql-advanced">Show a harder formula</a><a class="adv" href="#form-ql">Show the simple one</a><a href="#work">All work</a></div></div>
+        <div class="go"><a href="https://github.com/skamensky/form-ql">See the code on GitHub</a><a class="basic" href="#form-ql-advanced">Show a harder formula</a><a class="adv" href="#form-ql">Show the simple one</a><a href="#work">All work</a></div></div>
     </article>
     <article class="detail d-foot">
       <svg viewBox="0 0 320 200" role="img" aria-label="Photographs on the left become a three-dimensional foot on the right">

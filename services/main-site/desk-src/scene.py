@@ -180,7 +180,7 @@ def build():
     kraft = mat("kraft", (0.6, 0.45, 0.28), 0.8)
     screen = mat("screen", (0, 0, 0), 0.1, emit=(0.06, 0.08, 0.14), emit_strength=1.0)
     phone_screen = mat("phone_screen", (0, 0, 0), 0.1, emit=(0.08, 0.1, 0.16), emit_strength=1.0)
-    sky = mat("sky", (0, 0, 0), 1, emit=(0.7, 0.82, 1.0), emit_strength=9)
+    sky = mat("sky", (0, 0, 0), 1, emit=(1.0, 0.86, 0.66), emit_strength=7)
 
     # --- room --------------------------------------------------------------------
     x0, x1, y0, y1, zf, zc, t = -1.5, 2.6, -3.2, 0.37, -DESK_Z, 1.9, 0.2
@@ -303,18 +303,18 @@ def build():
     prof = [(0, 0), (0.034, 0), (0.037, 0.003), (0.04, 0.09), (0.0385, 0.0915), (0.037, 0.09), (0.0345, 0.008), (0.032, 0.005), (0, 0.005)]
     g = [lathe("deco_mug", prof, ceramic),
          tube("deco_handle", [(0.038, 0, 0.072), (0.066, 0, 0.066), (0.066, 0, 0.03), (0.037, 0, 0.022)], 0.005, ceramic),
-         lathe("deco_coffee", [(0, 0.07), (0.0362, 0.07)], mat("coffee", (0.03, 0.014, 0.006), 0.05))]
+         lathe("deco_coffee", [(0, 0.07), (0.0362, 0.07)], mat("coffee", (0.012, 0.006, 0.003), 1.0))]
     parent_all(g, (-0.58, -0.2, 0), R(-140))
 
     # --- the carving sits where the real one goes; build.py imports it -----------
 
     # --- light -------------------------------------------------------------------
-    sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 5.5; sun.angle = R(1.6); sun.color = (1.0, 0.93, 0.82)
+    sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 6.5; sun.angle = R(1.6); sun.color = (1.0, 0.74, 0.44)
     so = bpy.data.objects.new("sun", sun); sc.collection.objects.link(so)
     d = Vector((0.8, 0.27, -0.46)).normalized()
     so.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.72, 1, 1)
+    w.node_tree.nodes["Background"].inputs[0].default_value = (1.0, 0.84, 0.62, 1)
     w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
     cam = bpy.data.cameras.new("cam"); cam.lens = 40; cam.sensor_width = 36

@@ -22,6 +22,8 @@ wheels/
 *.egg-info/
 
 vendor/
+# three.js is served from the site itself, so its copy is tracked
+!services/main-site/public/vendor/
 # Temporary folders
 tmp/
 temp/ 

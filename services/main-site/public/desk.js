@@ -79,7 +79,7 @@ const DRAWN = { spawnkit_screen: () => lit(terminal()), kvm_screen: () => lit(ph
 
 // ---------------------------------------------------------------- reflections: a small picture of the room
 async function reflections() {
-  const img = new Image(); img.src = "/env.webp"; await img.decode();
+  const img = new Image(); img.src = "/env.webp?2"; await img.decode();
   const c = new OffscreenCanvas(img.width, img.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const src = g.getImageData(0, 0, c.width, c.height).data, out = new Uint16Array(src.length), one = THREE.DataUtils.toHalfFloat(1);
   const lut = Uint16Array.from({ length: 256 }, (_, v) => THREE.DataUtils.toHalfFloat((v / 255) ** 3 * 16));   // stored as cube root of light / 16
@@ -104,6 +104,26 @@ model.scene.traverse(o => {
   if (PAGE[hot]) { o.userData.hot = hot; pick.push(o); boxes[hot] = (boxes[hot] || new THREE.Box3()).expandByObject(o); }
 });
 scene.add(model.scene);
+
+// Steam over the mug: one sheet that turns to face the camera, with noise drifting up through it.
+const steam = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.3).translate(0, 0.15, 0), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { t: { value: 0 } },
+  vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+  fragmentShader: `varying vec2 v; uniform float t;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p) { return .5 * n(p) + .25 * n(p * 2.03) + .125 * n(p * 4.01); }
+    void main() {
+      float y = v.y, lean = (fbm(vec2(y * 2.2 - t * .22, t * .06)) - .44) * .55 * y;      // wisps wander more the higher they are
+      float x = (v.x - .5 + lean) / (.13 + .3 * y);                                        // and spread as they rise
+      float wisp = smoothstep(.28, .66, fbm(vec2(x * 1.5 + 3., y * 3.2 - t * .4))); wisp = mix(wisp, 1., (1. - y) * (1. - y) * .55);
+      float a = exp(-x * x * 3.5) * wisp * smoothstep(0., .1, y) * (1. - smoothstep(.4, 1., y)) * 1.05;
+      gl_FragColor = vec4(1., .985, .96, a);
+    }` }));
+steam.position.set(-0.58, 0.073, 0.2); steam.renderOrder = 5; scene.add(steam);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let puff = 0;
 let proxy = model.scene.getObjectByName("foot_proxy");
 
 // ---------------------------------------------------------------- views
@@ -158,6 +178,11 @@ function frame(now) {
     const p = camera.position;                             // stay inside the room
     p.x = THREE.MathUtils.clamp(p.x, -1.38, 2.45); p.y = THREE.MathUtils.clamp(p.y, 0.05, 1.8); p.z = Math.min(p.z, 3.05);
   }
+  // the steam is the only thing that moves by itself: redraw for it about 30 times a second, and only while the mug is in view
+  steam.rotation.y = Math.atan2(camera.position.x - steam.position.x, camera.position.z - steam.position.z);
+  steam.material.uniforms.t.value = still ? 0 : now / 1000;
+  tmp.set(-0.58, 0.2, 0.2).project(camera); clearTimeout(puff);
+  if (!still && !document.hidden && tmp.z < 1 && Math.abs(tmp.x) < 1.2 && Math.abs(tmp.y) < 1.3) puff = setTimeout(kick, 30);
   renderer.render(scene, camera);
   for (const n of names) {
     tmp.copy(n.at).project(camera);
@@ -172,6 +197,7 @@ function size() {
   camera.updateProjectionMatrix();
 }
 controls.addEventListener("change", kick);
+document.addEventListener("visibilitychange", kick);
 controls.addEventListener("start", () => root.classList.add("moved"));
 
 // ---------------------------------------------------------------- pointing at things
@@ -217,7 +243,7 @@ addEventListener("resize", () => { size(); if (!root.classList.contains("moved")
 addEventListener("hashchange", () => route());
 
 // ---------------------------------------------------------------- then the carving at full detail
-boot.pull(boot.small ? "/foot-s.glb" : "/foot.glb", boot.small ? 2.6e6 : 9.8e6, 90).then(parse).then(full => {
+boot.pull(boot.small ? "/foot-s.glb?2" : "/foot.glb?2", boot.small ? 2.6e6 : 9.8e6, 90).then(parse).then(full => {
   const foot = full.scene.getObjectByName("foot"); if (!foot) return;
   const m = foot.material; m.envMapIntensity = 0.9; m.emissiveMap.anisotropy = Math.min(8, maxAniso);
   Object.assign(m, { transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -1 });
