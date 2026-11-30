@@ -100,7 +100,9 @@
   .go a:hover { color: var(--blue); }
   .go a + a { color: var(--soft); }
   /* ---- the desk: shown when the connection can carry it (see the script above) ---- */
-  #stage, #tags, .plain, .anyway, .bench { display: none; }
+  #stage, #tags, .plain, .anyway, .todesk, .bench { display: none; }
+  /* The plain page, chosen or decided by the connection, offers the desk back; a skipped desk says why instead. */
+  :root:not(.d, .skipped) .todesk { display: inline; margin-left: 1.2em; }
   .d #stage { display: block; position: fixed; inset: 0; background: #b9bfbd; overflow: hidden; }
   #stage i { position: absolute; inset: 0; background: center / cover url(data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAACQBwCdASooABoAPtVOokyoI6MiNVv4AQAaiWMAqSc9RVDbnoJ7XD7Tse7qlIzbKWC7ainxO/nmhuZDv4m89CQcYMcl9gAA/tNBotOKYk5lx6V2qvJg1bL0MLzXzx1UDYMa30bxbs303YKJi88VeCynuini+BtwrAx9lvmKJve0h18Hmjnfeij+apLcXEn4IJd1hgLYJTq3YCpxhZp9aIYpQ2dLaM4RlOBFKLaychuOlpv49AOqX4lbkxmAlCGWb19Qwnh/JTMenz1gWMOODMxIbJIscJ+m1jzgLnZYMpavYxiWZi6Ml9TYF2hlgAIrk1qjFngM++LUZS5TMhN8lYT7x885pCuR8LREmWs2F4cVuDWgAAA=); filter: blur(26px); }
   @media (max-aspect-ratio: 1/1) { #stage i { background-image: url(data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAAAwBgCdASoUACgAPt1oq1GopaOipWmZEBuJYgAD5D2dBEF8l5IAU8o2/TpHlHD1MX+0hEk/MrmLjggAAP7DuUTV8dmtwmAngc67M0sDF3+e/0NF7Q7X9Jftk70klBqvpymUpYQ3uUf0FOs8FptAfdTDrNLkzRGxfJ479vrpNdgVeRZP1jhazEr0AVniLbQfpR51lXuhSiKGHjf9bT+2ObkSDL9ioYHt4op+gMDNBoAMVc/jS/SKbvgmsHlU5DTsG2rKGUsmqAAAAA==); } }
@@ -149,7 +151,7 @@
   <a class="home" href="#">Close</a>
   <h1>Shmuel Kamensky <a href="#work">builds tools</a> that give software agents real machines, <a href="#writing">writes</a> about what happens, and likes to <a href="#contact">hear from people</a>.</h1>
   <div class="low">
-    <p class="hint"><span class="pl">Pick an underlined word.</span><span class="dk">Drag to look around. Pick anything on the desk.</span><a class="anyway" href="?desk">The desk was left out here. Load it anyway</a><a class="plain" href="?plain">Plain page</a></p>
+    <p class="hint"><span class="pl">Pick an underlined word.</span><span class="dk">Drag to look around. Pick anything on the desk.</span><a class="anyway" href="?desk">The desk was left out here. Load it anyway</a><a class="todesk" href="?desk">Show the desk</a><a class="plain" href="?plain">Plain page</a></p>
     <ul class="page work">
       <li><a href="#phone-kvm"><b>phone-kvm</b><span>Gives an agent a real Android phone, with nothing installed on it.</span></a></li>
       <li><a href="#spawn-kit"><b>spawn-kit</b><span>A development machine you can rebuild from one repository.</span></a></li>
