@@ -1,61 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shmuel Tech - Main Site</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            margin: 0;
-            padding: 2rem;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .container {
-            text-align: center;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 3rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            max-width: 600px;
-        }
-        h1 { margin-bottom: 1rem; font-size: 2.5rem; }
-        p { font-size: 1.2rem; margin: 1rem 0; }
-        .links {
-            margin-top: 2rem;
-        }
-        .links a {
-            display: inline-block;
-            margin: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-        .links a:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-2px);
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>🚀 Main Site</h1>
-        <p>Welcome to Shmuel's Tech Portfolio</p>
-        <p>This is the <strong>main-site</strong> service</p>
-        <div class="links">
-            <a href="/google-automation/">Shmuel Automation</a>
-            <a href="/health">Health Check</a>
-        </div>
-    </div>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shmuel Kamensky</title>
+<meta name="description" content="Shmuel Kamensky builds tools that give software agents real machines to work on, and writes about what happens.">
+<meta name="theme-color" content="#f3f5f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f3ff0'/%3E%3C/svg%3E">
+<link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Shmuel Serif"; src: url(/serif.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+  :root { --paper: #f3f5f2; --ink: #101a17; --soft: #5d6965; --blue: #1f3ff0; --rule: #cfd6d2; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--paper); color: var(--ink);
+    font: 400 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .t { position: fixed; }
+  main { position: fixed; inset: 0; padding: clamp(22px, 5vw, 72px); display: grid; grid-template-rows: 1fr auto; gap: clamp(16px, 3vh, 40px); }
+  h1 { align-self: center; max-width: 15em; font: 300 clamp(34px, 6.3vw, 104px)/1.06 "Shmuel Serif", "Iowan Old Style", Georgia, serif;
+    letter-spacing: -.025em; text-wrap: balance; transition: font-size .4s cubic-bezier(.2, .7, .2, 1); }
+  h1 a { text-decoration: underline; text-decoration-color: var(--blue); text-decoration-thickness: .055em; text-underline-offset: .13em;
+    transition: background .2s, color .2s; border-radius: .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  h1 a:hover { color: var(--blue); }
+  .t:target ~ main h1 { font-size: clamp(26px, 3.6vw, 60px); align-self: start; }
+  #work:target ~ main a[href="#work"], #writing:target ~ main a[href="#writing"], #contact:target ~ main a[href="#contact"] {
+    background: var(--blue); color: var(--paper); text-decoration-color: transparent; box-shadow: 0 0 0 .08em var(--blue); }
+  .low { min-height: 1.5em; }
+  .hint, .page { display: none; }
+  .hint { color: var(--soft); display: block; }
+  .t:target ~ main .hint { display: none; }
+  #work:target ~ main .work, #writing:target ~ main .writing, #contact:target ~ main .contact { display: grid; animation: in .35s both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .page { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 clamp(20px, 3vw, 48px); list-style: none; padding: 0; }
+  .page li { border-top: 1px solid var(--rule); padding: 14px 0 18px; }
+  .page a { text-decoration: none; display: block; }
+  .page b { font-weight: 600; display: block; }
+  .page span { color: var(--soft); font-size: 15px; line-height: 1.4; display: block; margin-top: 2px; }
+  .page a:hover b { color: var(--blue); }
+  .home { position: fixed; right: clamp(22px, 5vw, 72px); top: clamp(22px, 5vw, 72px); font-size: 15px; color: var(--soft); display: none; }
+  .t:target ~ main .home { display: block; }
+  @media (max-width: 600px) { .page li { padding: 9px 0 11px; } .page span { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<i class="t" id="work"></i><i class="t" id="writing"></i><i class="t" id="contact"></i>
+<main>
+  <a class="home" href="#">Close</a>
+  <h1>Shmuel Kamensky <a href="#work">builds tools</a> that give software agents real machines, <a href="#writing">writes</a> about what happens, and likes to <a href="#contact">hear from people</a>.</h1>
+  <div class="low">
+    <p class="hint">Pick an underlined word.</p>
+    <ul class="page work">
+      <li><a href="https://github.com/skamensky/phone-kvm"><b>phone-kvm</b><span>Gives an agent a real Android phone: keyboard, touch and mouse in, screen out.</span></a></li>
+      <li><a href="https://github.com/skamensky/spawnkit"><b>Spawnkit</b><span>A development machine you can rebuild from one repository.</span></a></li>
+      <li><a href="https://github.com/skamensky/formql"><b>FormQL</b><span>Spreadsheet-style formulas that compile to PostgreSQL.</span></a></li>
+      <li><a href="https://github.com/skamensky/wacli"><b>wacli</b><span>WhatsApp from the command line: sync, search, send.</span></a></li>
+    </ul>
+    <ul class="page writing">
+      <li><a href="https://blog.shmuel.tech/post/carved-foot-benchmark/"><b>The carved-foot benchmark</b><span>How close can a model get to a real wooden carving, from photos alone? November 2026</span></a></li>
+      <li><a href="https://blog.shmuel.tech/"><b>All posts</b><span>blog.shmuel.tech</span></a></li>
+    </ul>
+    <ul class="page contact">
+      <li><a href="mailto:shmuelkamensky@gmail.com"><b>Email</b><span>shmuelkamensky@gmail.com</span></a></li>
+      <li><a href="https://github.com/skamensky"><b>GitHub</b><span>skamensky</span></a></li>
+      <li><a href="https://www.linkedin.com/in/shmuelkamensky"><b>LinkedIn</b><span>shmuelkamensky</span></a></li>
+      <li><a href="https://x.com/shmuelkamensky"><b>X</b><span>@shmuelkamensky</span></a></li>
+    </ul>
+  </div>
+</main>
 </html>
