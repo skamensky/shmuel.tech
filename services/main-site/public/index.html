@@ -187,26 +187,32 @@
         <text x="32" y="141">SELECT CASE WHEN c.rent &gt; 1000</text><text x="32" y="157">  THEN o.name ELSE '' END</text><text x="32" y="173">FROM contract c JOIN owner o …</text>
         <path class="bl" d="M32 177h0"/>
       </svg>
-      <svg class="adv" viewBox="0 0 360 262" role="img" aria-label="A long formula that follows two relationships becomes one query with two joins">
-        <rect class="fp" x="6" y="6" width="348" height="74" rx="4"/><path class="ln" d="M34 6v74"/><text x="14" y="30" style="font-style:italic">fx</text>
-        <text x="42" y="22">=IF(AND(<tspan class="k">customer_id__rel</tspan>.repeat_customer = TRUE,</text>
-        <text x="42" y="35">        <tspan class="k">customer_id__rel</tspan>.prior_contract_count &gt; 5,</text>
-        <text x="42" y="48">        actual_days &gt;= 3),</text>
-        <text x="42" y="61">    <tspan class="k">customer_id__rel</tspan>.first_name &amp; " / " &amp;</text>
-        <text x="42" y="74">    <tspan class="k">customer_id__rel.assigned_rep_id__rel</tspan>.first_name, "")</text>
-        <path class="bl" d="M180 84v10"/><path class="fb" d="M175 92h10l-5 8z"/>
-        <rect class="fp" x="6" y="106" width="100" height="40" rx="4"/><text class="tb" x="14" y="122">rental_contract</text><text x="14" y="138">actual_days</text>
-        <rect class="fp" x="136" y="106" width="100" height="40" rx="4"/><text class="tb" x="144" y="122">customer</text><text x="144" y="138">repeat_customer …</text>
-        <rect class="fp" x="266" y="106" width="88" height="40" rx="4"/><text class="tb" x="274" y="122">rep</text><text x="274" y="138">first_name</text>
-        <path class="bl" d="M106 126h22M236 126h22"/><path class="fb" d="M127 121l9 5-9 5zM257 121l9 5-9 5z"/>
-        <path class="bl" d="M180 150v10"/><path class="fb" d="M175 158h10l-5 8z"/>
-        <rect class="fp" x="6" y="172" width="348" height="84" rx="4"/>
-        <text x="14" y="188">SELECT CASE WHEN c.repeat_customer AND c.prior_contract_count &gt; 5</text>
-        <text x="14" y="201">         AND t.actual_days &gt;= 3</text>
-        <text x="14" y="214">       THEN c.first_name || ' / ' || r.first_name ELSE '' END</text>
-        <text x="14" y="227">FROM rental_contract t</text>
-        <text x="14" y="240"><tspan class="k">LEFT JOIN</tspan> customer c ON c.id = t.customer_id</text>
-        <text x="14" y="253"><tspan class="k">LEFT JOIN</tspan> rep r ON r.id = c.assigned_rep_id</text>
+      <svg class="adv" viewBox="0 0 360 360" role="img" aria-label="A formula that sums and counts a customer's contracts and follows a relationship becomes one query with two grouped subqueries and three joins">
+        <rect class="fp" x="6" y="6" width="348" height="88" rx="4"/><path class="ln" d="M34 6v88"/><text x="14" y="30" style="font-style:italic">fx</text>
+        <text x="42" y="22">=IF(AND(NULLVALUE(<tspan class="k">SUM(</tspan>customer_id__rel.actual_total<tspan class="k">)</tspan>, 0)</text>
+        <text x="42" y="35">          &gt; 5000,</text>
+        <text x="42" y="48">        <tspan class="k">COUNT(</tspan>customer_id__rel <tspan class="k">WHERE</tspan></text>
+        <text x="42" y="61">          customer_id__rel.returned_late = TRUE<tspan class="k">)</tspan> &gt; 0),</text>
+        <text x="42" y="74">    first_name &amp; " / " &amp;</text>
+        <text x="42" y="87">    assigned_rep_id__rel.first_name, "")</text>
+        <path class="bl" d="M180 98v10"/><path class="fb" d="M175 106h10l-5 8z"/>
+        <rect class="fp" x="6" y="120" width="100" height="40" rx="4"/><text class="tb" x="14" y="136">rental_contract</text><text x="14" y="152">many: SUM, COUNT</text>
+        <rect class="fp" x="136" y="120" width="100" height="40" rx="4"/><text class="tb" x="144" y="136">customer</text><text x="144" y="152">first_name</text>
+        <rect class="fp" x="266" y="120" width="88" height="40" rx="4"/><text class="tb" x="274" y="136">rep</text><text x="274" y="152">first_name</text>
+        <path class="bl" d="M136 140h-22M236 140h22"/><path class="fb" d="M115 135l-9 5 9 5zM257 135l9 5-9 5z"/>
+        <path class="bl" d="M180 164v10"/><path class="fb" d="M175 172h10l-5 8z"/>
+        <rect class="fp" x="6" y="186" width="348" height="168" rx="4"/>
+        <text x="14" y="202"><tspan class="k">WITH</tspan> s AS (SELECT customer_id, SUM(actual_total) AS total</text>
+        <text x="14" y="215">           FROM rental_contract <tspan class="k">GROUP BY</tspan> customer_id),</text>
+        <text x="14" y="228">     l AS (SELECT customer_id, COUNT(*) AS late</text>
+        <text x="14" y="241">           FROM rental_contract WHERE returned_late</text>
+        <text x="14" y="254">           <tspan class="k">GROUP BY</tspan> customer_id)</text>
+        <text x="14" y="267">SELECT CASE WHEN COALESCE(s.total, 0) &gt; 5000 AND l.late &gt; 0</text>
+        <text x="14" y="280">       THEN c.first_name || ' / ' || r.first_name ELSE '' END</text>
+        <text x="14" y="293">FROM customer c</text>
+        <text x="14" y="306"><tspan class="k">LEFT JOIN</tspan> rep r ON r.id = c.assigned_rep_id</text>
+        <text x="14" y="319"><tspan class="k">LEFT JOIN</tspan> s ON s.customer_id = c.id</text>
+        <text x="14" y="332"><tspan class="k">LEFT JOIN</tspan> l ON l.customer_id = c.id</text>
       </svg>
       <div><h2>form-ql</h2>
         <p>An Excel-like formula language with a real compiler behind it. A formula is parsed, checked against the live database's tables and types, and turned into PostgreSQL, relationships between tables included.</p>
