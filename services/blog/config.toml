@@ -47,7 +47,7 @@ enableSearch = true
 [menu]
   [[menu.main]]
     identifier = "home"
-    name = "Home"
+    name = "Blog"
     url = "/"
     weight = 1
   [[menu.main]]
