@@ -7,6 +7,35 @@
 <meta name="theme-color" content="#f3f5f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f3ff0'/%3E%3C/svg%3E">
 <link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script>
+// The sentence page below is the whole site and needs nothing else. The desk is an extra:
+// it is fetched only when the connection looks able to carry it, its download is timed,
+// and it is dropped in favour of the sentence page when it would take too long.
+(() => {
+  const root = document.documentElement, q = new URLSearchParams(location.search), net = navigator.connection || {}, force = q.has("desk");
+  if (!force && (q.has("plain") || net.saveData || /2g/.test(net.effectiveType || "") || matchMedia("(prefers-reduced-data: reduce)").matches)) return;
+  root.className = "d";
+  const small = matchMedia("(max-width: 760px), (pointer: coarse)").matches || navigator.deviceMemory <= 4;
+  const stop = new AbortController, plain = () => { stop.abort(); root.className = "skipped"; };
+  // limit: the most seconds this file may take. After two seconds the measured speed says whether it will make it.
+  const pull = async (url, guess, limit) => {
+    const t0 = performance.now(), quiet = force || setTimeout(() => stop.abort(), 6000);
+    const r = await fetch(url, { signal: stop.signal }); if (!r.ok) throw new Error(url);
+    const total = +r.headers.get("content-length") || guess, parts = []; let got = 0;
+    for (const body = r.body.getReader();;) {
+      const { done, value } = await body.read(); if (done) break;
+      clearTimeout(quiet); parts.push(value); got += value.length;
+      const s = (performance.now() - t0) / 1000;
+      if (!force && s > 2 && s + (total - got) / (got / s) > limit) { stop.abort(); throw new Error("slow"); }
+    }
+    return new Blob(parts).arrayBuffer();
+  };
+  window.desk = { small, pull, plain, glb: pull(small ? "/desk-s.glb" : "/desk.glb", small ? 1e6 : 2.2e6, 10) };
+  desk.glb.catch(plain);
+  import("/desk.js").catch(plain);
+})();
+</script>
 <style>
   @font-face { font-family: "Shmuel Serif"; src: url(/serif.woff2) format("woff2"); font-weight: 300; font-display: swap; }
   :root { --paper: #f3f5f2; --ink: #101a17; --soft: #5d6965; --blue: #1f3ff0; --rule: #cfd6d2; }
@@ -62,17 +91,49 @@
   .go a { text-decoration-color: var(--blue); text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .go a:hover { color: var(--blue); }
   .go a + a { color: var(--soft); }
+  /* ---- the desk: shown when the connection can carry it (see the script above) ---- */
+  #stage, #tags, .plain, .anyway, .bench { display: none; }
+  .d #stage { display: block; position: fixed; inset: 0; background: #b9bfbd; overflow: hidden; }
+  #stage i { position: absolute; inset: 0; background: center / cover url(data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAACQBwCdASooABoAPtFWpEyoJKOiNVgMAQAaCWUAxPkwoM8xUAXGI6y/l7L+U1ftTebjsXcE1a2dEojhkg9a8Kh9MxDZHAAA/uqAZR3Cctjtxb7e6C6U+RdfrC4ARuguDWK9OuRMvjKAapqm6DrvvuGiWBlVq/8Z2qRDI8I7WBzZ3h3899ttomV2JW5gnSkaxlCZaAHPApdyE/Ja/78q9rXVj6r42+8pw2qR8JqDNWB3reCmgjHHK5J307OH8FT0KOV2L+Qr0XBgMIGS4i7jsoqrtoVPD+Vw1b/DtYRUcDMm8XraEp9Djdvf3NEAofzC9Ed75sQ4zqF+TBFAF1pLGaYc2NBY+aZPcKDSZcgA); filter: blur(26px); }
+  @media (max-aspect-ratio: 1/1) { #stage i { background-image: url(data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABQBgCdASoUACgAPt1mqFAopSOipWzJEBuJYwCuHYwJQqxm68D2oFe/avcj11BUcleuRX4fYQ1PHzhIAAD+05Us6g1IE8HJiGDQViyVnOYMw50w6c+41yPaz2CF28dR2J2duE8C3KNl6LbGL84XvZmZXu2CJjj9otTx4sBu5AKXFgQb6lJ2qefTOhkPkmPqQeV2u0tQAbCpA8OnXW+3ZXwKoULfrakkOB/AjiQqszKRbOp6PaLMH1PRfAPkc1aIulNCMAAA); } }
+  .d .t:target ~ main h1 { visibility: hidden; }
+  #stage canvas { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; opacity: 0; filter: blur(22px); transition: opacity .9s, filter 1.1s; }
+  .ready #stage canvas { opacity: 1; filter: none; }
+  .d main { pointer-events: none; padding: clamp(18px, 2.6vw, 40px); }
+  .d main a, .d .t:target ~ main .low { pointer-events: auto; }
+  .d h1, .d .t:target ~ main h1 { font-size: clamp(21px, 2.3vw, 36px); align-self: start; max-width: 19em; text-shadow: 0 0 18px var(--paper), 0 0 6px var(--paper); }
+  .d .home { right: clamp(18px, 2.6vw, 40px); top: clamp(18px, 2.6vw, 40px); background: var(--paper); color: var(--ink); padding: 5px 12px; border-radius: 2px; z-index: 2; }
+  .d .hint { justify-self: start; color: var(--ink); background: var(--paper); padding: 5px 12px; border-radius: 2px; font-size: 14px; box-shadow: 0 2px 10px #101a1730; }
+  .d .hint .plain { display: inline; margin-left: 1.2em; color: var(--soft); }
+  .d .hint b { font-weight: 400; } .hint .dk { display: none; } .d .hint .dk { display: inline; } .d .hint .pl { display: none; }
+  .skipped .anyway { display: inline; margin-left: .5em; }
+  .d .t:target ~ main .low { background: var(--paper); padding: clamp(16px, 2vw, 30px); border-radius: 3px; box-shadow: 0 18px 60px #101a1733, 0 1px 0 #101a1722; animation: in .5s .25s both; }
+  .d .p:target ~ main { grid-template-rows: auto 1fr; }
+  .d .p:target ~ main .low { justify-self: end; align-self: center; width: min(46vw, 620px); }
+  .d .detail { grid-template-columns: 1fr; gap: 18px; animation: none !important; }
+  .d .detail svg { max-height: 30dvh; }
+  .d .page { animation: none !important; }
+  .d #tags { display: block; position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s .5s; }
+  .ready #tags { opacity: 1; }
+  .t:target ~ #tags { opacity: 0; transition-delay: 0s; visibility: hidden; }
+  .tag { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; text-decoration: none; padding: 3px 9px 4px; border-radius: 2px;
+    font: 500 12px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--paper); box-shadow: 0 2px 10px #101a1730; will-change: transform; }
+  .tag::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--blue); margin-right: 7px; }
+  .tag:hover, .tag.hot { background: var(--blue); color: var(--paper); } .tag:hover::before, .tag.hot::before { background: var(--paper); }
+  .bench { display: block; position: fixed; left: 50%; top: 8px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 6px 12px; font: 500 12px ui-monospace, Menlo, monospace; width: max-content; max-width: 92vw; text-align: center; }
+  @media (max-width: 760px) { .d .t:target ~ main h1 { visibility: hidden; height: 12dvh; overflow: hidden; } .d .p:target ~ main .low { width: auto; justify-self: stretch; align-self: end; } .d .detail svg { max-height: 22dvh; } .tag { font-size: 11px; padding: 2px 7px 3px; } }
   @media (max-width: 760px) { .detail { grid-template-columns: 1fr; gap: 14px; align-content: start; }
     .detail svg { max-height: 24dvh; } .detail svg.adv { max-height: none; } #form-ql-advanced:target ~ main .detail p + p { display: none; } .detail p { font-size: 15px; line-height: 1.45; } .p:target ~ main h1 { font-size: 21px; } }
   @media (max-width: 600px) { .page li { padding: 9px 0 11px; } .page span { font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <i class="t" id="work"></i><i class="t p" id="phone-kvm"></i><i class="t p" id="spawn-kit"></i><i class="t p" id="form-ql"></i><i class="t p" id="form-ql-advanced"></i><i class="t p" id="carved-foot"></i><i class="t" id="writing"></i><i class="t" id="contact"></i>
+<div id="stage"><i></i></div>
 <main>
   <a class="home" href="#">Close</a>
   <h1>Shmuel Kamensky <a href="#work">builds tools</a> that give software agents real machines, <a href="#writing">writes</a> about what happens, and likes to <a href="#contact">hear from people</a>.</h1>
   <div class="low">
-    <p class="hint">Pick an underlined word.</p>
+    <p class="hint"><span class="pl">Pick an underlined word.</span><span class="dk">Drag to look around. Pick anything on the desk.</span><a class="anyway" href="?desk">The desk was left out here. Load it anyway</a><a class="plain" href="?plain">Plain page</a></p>
     <ul class="page work">
       <li><a href="#phone-kvm"><b>phone-kvm</b><span>Gives an agent a real Android phone, with nothing installed on it.</span></a></li>
       <li><a href="#spawn-kit"><b>spawn-kit</b><span>A development machine you can rebuild from one repository.</span></a></li>
@@ -172,4 +233,5 @@
     </ul>
   </div>
 </main>
+<nav id="tags"></nav>
 </html>
