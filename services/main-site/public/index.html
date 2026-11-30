@@ -23,6 +23,7 @@
     transition: background .2s, color .2s; border-radius: .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   h1 a:hover { color: var(--blue); }
   .t:target ~ main h1 { font-size: clamp(26px, 3.6vw, 60px); align-self: start; }
+  .p:target ~ main h1 a[href="#work"],
   #work:target ~ main a[href="#work"], #writing:target ~ main a[href="#writing"], #contact:target ~ main a[href="#contact"] {
     background: var(--blue); color: var(--paper); text-decoration-color: transparent; box-shadow: 0 0 0 .08em var(--blue); }
   .low { min-height: 1.5em; }
@@ -39,21 +40,101 @@
   .page a:hover b { color: var(--blue); }
   .home { position: fixed; right: clamp(22px, 5vw, 72px); top: clamp(22px, 5vw, 72px); font-size: 15px; color: var(--soft); display: none; }
   .t:target ~ main .home { display: block; }
+  .detail { display: none; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(18px, 4vw, 64px); align-items: center; }
+  #phone-kvm:target ~ main .d-kvm, #spawnkit:target ~ main .d-spawnkit, #formql:target ~ main .d-formql, #carved-foot:target ~ main .d-foot { display: grid; animation: in .35s both; }
+  .p:target ~ main { grid-template-rows: auto 1fr; }
+  .p:target ~ main .low { align-self: center; }
+  .detail svg { width: 100%; height: auto; max-height: 46dvh; display: block; }
+  .detail svg * { vector-effect: non-scaling-stroke; }
+  .ln { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .bl { fill: none; stroke: var(--blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .fb { fill: var(--blue); } .fi { fill: var(--ink); } .fp { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .dash { stroke-dasharray: 3 5; }
+  .detail text { font: 500 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--ink); }
+  .detail h2 { font: 300 clamp(26px, 3.2vw, 46px)/1.1 "Shmuel Serif", "Iowan Old Style", Georgia, serif; letter-spacing: -.02em; margin-bottom: .45em; }
+  .detail p { max-width: 34em; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; }
+  .detail p + p { margin-top: .7em; color: var(--soft); }
+  .go { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 1.3em; }
+  .go a { text-decoration-color: var(--blue); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .go a:hover { color: var(--blue); }
+  .go a + a { color: var(--soft); }
+  @media (max-width: 760px) { .detail { grid-template-columns: 1fr; gap: 14px; align-content: start; }
+    .detail svg { max-height: 24dvh; } .detail p { font-size: 15px; line-height: 1.45; } .p:target ~ main h1 { font-size: 21px; } }
   @media (max-width: 600px) { .page li { padding: 9px 0 11px; } .page span { font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
-<i class="t" id="work"></i><i class="t" id="writing"></i><i class="t" id="contact"></i>
+<i class="t" id="work"></i><i class="t p" id="phone-kvm"></i><i class="t p" id="spawnkit"></i><i class="t p" id="formql"></i><i class="t p" id="carved-foot"></i><i class="t" id="writing"></i><i class="t" id="contact"></i>
 <main>
   <a class="home" href="#">Close</a>
   <h1>Shmuel Kamensky <a href="#work">builds tools</a> that give software agents real machines, <a href="#writing">writes</a> about what happens, and likes to <a href="#contact">hear from people</a>.</h1>
   <div class="low">
     <p class="hint">Pick an underlined word.</p>
     <ul class="page work">
-      <li><a href="https://github.com/skamensky/phone-kvm"><b>phone-kvm</b><span>Gives an agent a real Android phone: keyboard, touch and mouse in, screen out.</span></a></li>
-      <li><a href="https://github.com/skamensky/spawnkit"><b>Spawnkit</b><span>A development machine you can rebuild from one repository.</span></a></li>
-      <li><a href="https://github.com/skamensky/formql"><b>FormQL</b><span>Spreadsheet-style formulas that compile to PostgreSQL.</span></a></li>
-      <li><a href="https://github.com/skamensky/wacli"><b>wacli</b><span>WhatsApp from the command line: sync, search, send.</span></a></li>
+      <li><a href="#phone-kvm"><b>phone-kvm</b><span>Gives an agent a real Android phone, with nothing installed on it.</span></a></li>
+      <li><a href="#spawnkit"><b>Spawnkit</b><span>A development machine you can rebuild from one repository.</span></a></li>
+      <li><a href="#formql"><b>FormQL</b><span>Spreadsheet-style formulas that compile to PostgreSQL.</span></a></li>
+      <li><a href="#carved-foot"><b>The carved foot</b><span>A wooden carving rebuilt in 3D from photos, as a test for models.</span></a></li>
     </ul>
+    <article class="detail d-kvm">
+      <svg viewBox="0 0 320 200" role="img" aria-label="A camera looks at a phone while a small board plugged into it moves the pointer">
+        <rect class="fp" x="92" y="34" width="84" height="150" rx="11"/><rect class="ln" x="100" y="46" width="68" height="118" rx="3"/>
+        <path class="ln" d="M112 62h34M112 74h44M112 86h26"/><rect class="bl" x="112" y="104" width="44" height="22" rx="4"/>
+        <path class="fb" d="M140 112l14 6-6 2 4 7-3 2-4-7-5 4z"/>
+        <path class="bl dash" d="M236 40L176 46M236 52L176 164"/>
+        <rect class="fp" x="236" y="30" width="46" height="32" rx="5"/><circle class="bl" cx="248" cy="46" r="7"/><circle class="fb" cx="248" cy="46" r="2.5"/><path class="ln" d="M268 62v36"/>
+        <rect class="fp" x="228" y="130" width="66" height="40" rx="4"/><rect class="fi" x="250" y="141" width="22" height="18" rx="2"/><path class="ln" d="M238 136v6M238 158v6M284 136v6M284 164v-6"/>
+        <path class="ln" d="M134 184v6q0 6 6 6h74q14 0 14-14v-22"/>
+        <path class="ln" d="M268 98v32"/>
+      </svg>
+      <div><h2>phone-kvm</h2>
+        <p>A small board plugs into an Android phone's USB port as a keyboard, touchscreen and mouse, and watches the screen with its own camera. An agent can then use the phone the way a person does.</p>
+        <p>Nothing is installed on the phone, so it works on any Android phone and on every screen, the lock screen included. The board has not been manufactured yet: the same firmware runs today on a simulated board that drives an emulated or a real phone.</p>
+        <div class="go"><a href="https://github.com/skamensky/phone-kvm">See the code on GitHub</a><a href="#work">All work</a></div></div>
+    </article>
+    <article class="detail d-spawnkit">
+      <svg viewBox="0 0 320 200" role="img" aria-label="One repository on the left produces three working machines on the right">
+        <path class="fp" d="M24 62h52l14 14v64H24z"/><path class="ln" d="M76 62v14h14M36 92h40M36 104h40M36 116h26"/>
+        <path class="bl" d="M102 100h32M134 100c26 0 30-58 62-58M134 100h62M134 100c26 0 30 58 62 58"/>
+        <path class="fb" d="M196 36l10 6-10 6zM196 94l10 6-10 6zM196 152l10 6-10 6z"/>
+        <rect class="fp" x="222" y="24" width="56" height="34" rx="3"/><path class="ln" d="M212 62h76"/><path class="bl" d="M232 36h20M232 46h34"/>
+        <rect class="fp" x="222" y="82" width="56" height="34" rx="3"/><path class="ln" d="M212 120h76"/><path class="bl" d="M232 94h20M232 104h34"/>
+        <rect class="fp" x="228" y="140" width="44" height="40" rx="3"/><path class="ln" d="M228 153h44M228 166h44"/><circle class="fb" cx="236" cy="146.500" r="2"/><circle class="fb" cx="236" cy="159.500" r="2"/><circle class="fb" cx="236" cy="173" r="2"/>
+      </svg>
+      <div><h2>Spawnkit</h2>
+        <p>One repository describes a whole development machine: packages, shell, dotfiles, desktop, services and drivers. A fresh Ubuntu or WSL install is rebuilt from it, and every later change to the machine is a commit.</p>
+        <p>It is how I keep my own laptop and servers, and how agents change them: they edit the repository, check the build and apply it, so nothing on the machine is a one-off.</p>
+        <div class="go"><a href="https://github.com/skamensky/spawnkit">See the code on GitHub</a><a href="#work">All work</a></div></div>
+    </article>
+    <article class="detail d-formql">
+      <svg viewBox="0 0 320 200" role="img" aria-label="A spreadsheet formula becomes a PostgreSQL query">
+        <rect class="fp" x="20" y="24" width="280" height="40" rx="4"/><path class="ln" d="M58 24v40"/><text x="32" y="49" style="font-style:italic">fx</text>
+        <text x="70" y="49">=IF(rent &gt; 1000, owner.name, "")</text>
+        <path class="bl" d="M160 72v32"/><path class="fb" d="M154 102h12l-6 10z"/>
+        <rect class="fp" x="20" y="120" width="280" height="62" rx="4"/>
+        <text x="32" y="141">SELECT CASE WHEN c.rent &gt; 1000</text><text x="32" y="157">  THEN o.name ELSE '' END</text><text x="32" y="173">FROM contract c JOIN owner o …</text>
+        <path class="bl" d="M32 177h0"/>
+      </svg>
+      <div><h2>FormQL</h2>
+        <p>An Excel-like formula language with a real compiler behind it. A formula is parsed, checked against the live database's tables and types, and turned into PostgreSQL, relationships between tables included.</p>
+        <p>It comes with a language server and a VS Code extension, so mistakes show while you type, and the compiler also runs in the browser.</p>
+        <div class="go"><a href="https://github.com/skamensky/formql">See the code on GitHub</a><a href="#work">All work</a></div></div>
+    </article>
+    <article class="detail d-foot">
+      <svg viewBox="0 0 320 200" role="img" aria-label="Photographs on the left become a three-dimensional foot on the right">
+        <rect class="fp" x="22" y="52" width="64" height="48" rx="3" transform="rotate(-9 54 76)"/><rect class="fp" x="34" y="84" width="64" height="48" rx="3" transform="rotate(6 66 108)"/>
+        <rect class="fp" x="20" y="116" width="64" height="48" rx="3" transform="rotate(-4 52 140)"/><circle class="bl" cx="52" cy="140" r="9"/>
+        <path class="bl" d="M110 104h34"/><path class="fb" d="M142 98l10 6-10 6z"/>
+        <path class="fp" d="M192 44V112C186 130 182 152 198 158H284C300 158 302 144 290 137C270 126 250 112 242 90V44"/>
+        <ellipse class="fp" cx="217" cy="44" rx="25" ry="7"/>
+        <path class="bl" d="M192 68q25 9 50 0M192 92q25 10 50 0M190 122c22 10 46 6 66-12M186 142c30 10 70 6 96-10"/>
+        <path class="bl" d="M217 51V158M192 68l25 24 25-24M192 92l25 30 39-12M217 122l22 36M256 110l8 48M190 122l27 36M274 126l10 32"/>
+        <path class="ln" d="M268 158v-7M278 158v-9M287 157v-9"/>
+      </svg>
+      <div><h2>The carved foot</h2>
+        <p>A test I give to models: rebuild one hand-carved wooden foot in 3D from photographs alone, then compare the result with a photo the model never saw.</p>
+        <p>The current result is good and not yet the real thing. I will run it again on each new model and keep the score, until the foot cannot be told from a video.</p>
+        <div class="go"><a href="https://blog.shmuel.tech/post/carved-foot-benchmark/">Read how it was done</a><a href="https://blog.shmuel.tech/foot/">Turn it around in 3D</a><a href="#work">All work</a></div></div>
+    </article>
     <ul class="page writing">
       <li><a href="https://blog.shmuel.tech/post/carved-foot-benchmark/"><b>The carved-foot benchmark</b><span>How close can a model get to a real wooden carving, from photos alone? November 2026</span></a></li>
       <li><a href="https://blog.shmuel.tech/"><b>All posts</b><span>blog.shmuel.tech</span></a></li>
