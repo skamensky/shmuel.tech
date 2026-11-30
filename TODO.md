@@ -5,6 +5,7 @@
   - eleos: an agent harness.
   - flight-data (short): during the war with Iran every airline promised flights and cancelled at the last minute; OpenSky's actual arrivals and departures showed which ones really flew, so I knew whom to book.
   - safe-phone: unpublished until the project is done.
+  - spawn-kit forks big things for small changes: when Dolphin, a Plasma applet or the task manager lacks one behaviour, spawn-kit patches it rather than living with the default. Dolphin keeps its Information panel on the clicked item, shows each folder's subtree size from a daily du index, and the task manager and Kickoff are forks under `tech.shmuel.*`. Each fork is reproducible: pinned to the upstream version it was cut from, built from a tracked patch, failing loudly when the host's version moves. Inspired by the ethos behind Omarchy (an opinionated, owned desktop rather than accepted defaults); say what spawn-kit shares with it and where it differs (Ubuntu and Nix rather than Arch, forks rather than configuration).
   - Series, how agents run my life:
     - The overview.
     - The personal MCP and its shell tool: Claude Code and Codex run any command through it, without a permission prompt per command or their guardrail rules.
