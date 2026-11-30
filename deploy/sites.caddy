@@ -14,9 +14,13 @@
 shmuel.tech {
 	import shmuel_static
 	root * /var/www/shmuel.tech/main
-	respond /health "healthy" 200
-	try_files {path} {path}/ /index.html
-	file_server
+	handle /health {
+		respond "healthy" 200
+	}
+	handle {
+		try_files {path} {path}/ /index.html
+		file_server
+	}
 }
 
 www.shmuel.tech {
