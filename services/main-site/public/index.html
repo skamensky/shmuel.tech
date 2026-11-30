@@ -37,7 +37,7 @@
   };
   // Only the first file is waited for: every shape in the scene with soft pictures. The sharp pictures
   // and the full carving follow it and improve the scene as they land.
-  window.desk = { small, pull, plain, glb: pull("/desk.glb?3", 734444, 45) };
+  window.desk = { small, pull, plain, glb: pull("/desk.glb?4", 946216, 45) };
   desk.glb.catch(plain);
   for (const m of ["three.module.min.js", "loaders/GLTFLoader.js", "controls/OrbitControls.js", "utils/BufferGeometryUtils.js"])
     document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: "/vendor/" + m }));

@@ -132,9 +132,9 @@ def lathe(name, profile, material, loc=(0, 0, 0), steps=48):
     return finish(bm, name, material, loc)
 
 
-def tube(name, points, radius, material, handles="AUTO"):
+def tube(name, points, radius, material, handles="AUTO", ring=4, along=16):
     cu = bpy.data.curves.new(name, "CURVE"); cu.dimensions = "3D"
-    cu.bevel_depth = radius; cu.bevel_resolution = 4; cu.resolution_u = 16; cu.use_fill_caps = True
+    cu.bevel_depth = radius; cu.bevel_resolution = ring; cu.resolution_u = along; cu.use_fill_caps = True
     sp = cu.splines.new("BEZIER"); sp.bezier_points.add(len(points) - 1)
     for bp, p in zip(sp.bezier_points, points):
         bp.co = p; bp.handle_left_type = bp.handle_right_type = handles
@@ -145,6 +145,20 @@ def tube(name, points, radius, material, handles="AUTO"):
     bpy.data.objects.remove(o)
     m = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(m)
     for p in me.polygons: p.use_smooth = True
+    return m
+
+
+def text(name, body, size, material):
+    """Flat lettering 0.1 mm proud, as a mesh, its baseline on the frame's x axis."""
+    cu = bpy.data.curves.new(name, "FONT"); cu.body = body; cu.size = size; cu.extrude = 0.00005
+    o = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(o)
+    w = max(v.co.x for v in me.vertices)
+    for v in me.vertices: v.co.x -= w / 2; v.co.z += 0.00005
+    m = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(m)
+    me.materials.append(material)
     return m
 
 
@@ -219,27 +233,64 @@ def build():
         for sy in (-1, 1):
             slab(f"desk_leg{sx}{sy}", (0.035, 0.035, DESK_Z - 0.032), steel, loc=(sx * (W / 2 - 0.06), sy * (Dp / 2 - 0.07), -DESK_Z), bevel=0.003)
 
-    # --- laptop: Spawnkit --------------------------------------------------------
+    # --- laptop: Spawnkit, a Lenovo Legion 5 16IRX9 in Luna Grey -------------------
+    # 360 x 262 mm, 16:10 screen, a numeric keypad, and the Legion's own shape: the hinge sits
+    # well in front of the back edge, whose rear block carries the ports, and the lid's top edge
+    # has a lip over the webcam.
     g = []
-    lw, ld = 0.304, 0.212
-    g.append(slab("spawnkit_base", (lw, ld, 0.012), alu, corner=0.012, bevel=0.002))
-    g.append(slab("spawnkit_well", (lw - 0.03, 0.105, 0.0006), dark, loc=(0, 0.035, 0.012)))
-    kw, kd = (lw - 0.036) / 14, 0.0195
+    luna = mat("luna_grey", (0.085, 0.09, 0.1), 0.42, 1.0)
+    lw, ld, bh = 0.36, 0.262, 0.019
+    hy = ld / 2 - 0.034                                          # hinge line; the rear block is behind it
+    g.append(slab("spawnkit_base", (lw, ld, bh), luna, corner=0.01, bevel=0.0025))
+    for i, x in enumerate((-0.12, -0.095, -0.07, 0.06, 0.085, 0.11, 0.135)):   # ports along the back
+        g.append(slab(f"spawnkit_port{i}", (0.012 if i % 3 else 0.009, 0.0012, 0.005 if i % 3 else 0.0035), dark,
+                      loc=(x, ld / 2 - 0.0004, 0.006), bevel=0.0004, seg=1))
+    for s in (-1, 1):                                            # the rear block's side vents
+        for i in range(9):
+            g.append(slab(f"spawnkit_vent{s}_{i}", (0.0012, 0.0024, 0.007), dark, loc=(s * (lw / 2 - 0.0004), ld / 2 - 0.006 - i * 0.0034, 0.006)))
+    g.append(slab("spawnkit_hingebar", (lw - 0.07, 0.012, 0.004), dark, loc=(0, hy + 0.004, bh - 0.001), corner=0.002, bevel=0.001))
+    # keyboard: a function row, five rows of keys and a numeric keypad to their right
+    p, top, z = 0.0172, hy - 0.022, bh
+    main_w, pad_w, gap = 15 * p, 4 * p, 0.006
+    x0 = -(main_w + gap + pad_w) / 2
+    g.append(slab("spawnkit_well", (main_w + gap + pad_w + 0.008, 0.011 + 5 * p + 0.01, 0.0004), dark,
+                  loc=(0, top - (0.011 + 5 * p) / 2, z), corner=0.003))
+    def key(name, x, y, w, d):
+        g.append(slab(name, (w - 0.0024, d - 0.0024, 0.0017), keys, loc=(x, y, z + 0.0004), bevel=0.0005, seg=1))
+    for c in range(19):
+        key(f"spawnkit_fkey{c}", x0 + (c + 0.5) * (main_w + gap + pad_w) / 19, top - 0.0055, (main_w + gap + pad_w) / 19, 0.011)
     for r in range(5):
-        for c in range(14):
-            g.append(slab(f"spawnkit_key{r}_{c}", (kw - 0.0022, kd - 0.0022, 0.0016), keys,
-                          loc=(-(lw - 0.036) / 2 + kw * (c + 0.5), 0.035 + 0.05 - kd * (r + 0.5) - 0.0015, 0.0126), bevel=0.0005, seg=2))
-    g.append(slab("spawnkit_pad", (0.11, 0.065, 0.0004), mat("pad", (0.7, 0.71, 0.72), 0.2, 1.0), loc=(0, -0.06, 0.012)))
-    tilt = R(108)
-    hinge = Matrix.Translation((0, ld / 2 - 0.004, 0.012)) @ Matrix.Rotation(tilt, 4, "X")
-    lid = slab("spawnkit_lid", (lw, ld, 0.006), alu, corner=0.012, bevel=0.0015)
-    lid.matrix_world = hinge @ Matrix.Translation((0, ld / 2, -0.006))
-    bz = slab("spawnkit_bezel", (lw - 0.008, ld - 0.008, 0.0005), dark, corner=0.009)
-    bz.matrix_world = hinge @ Matrix.Translation((0, ld / 2, 0))
-    scq = quad("spawnkit_screen", lw - 0.022, ld - 0.026, screen)
-    scq.matrix_world = hinge @ Matrix.Translation((0, ld / 2 + 0.002, 0.0008))
-    g += [lid, bz, scq]
-    parent_all(g, (-0.40, 0.10, 0), R(24))
+        y = top - 0.011 - (r + 0.5) * p
+        if r == 4:                                               # the bottom row: modifiers around a long space bar
+            for c in (0, 1, 2, 3): key(f"spawnkit_key{r}_{c}", x0 + (c + 0.5) * p, y, p, p)
+            key("spawnkit_space", x0 + 4 * p + 3 * p, y, 6 * p, p)
+            for c in (10, 11, 12, 13, 14): key(f"spawnkit_key{r}_{c}", x0 + (c + 0.5) * p, y, p, p)
+        else:
+            for c in range(15): key(f"spawnkit_key{r}_{c}", x0 + (c + 0.5) * p, y, p, p)
+        for c in range(4):
+            key(f"spawnkit_num{r}_{c}", x0 + main_w + gap + (c + 0.5) * p, y, p, p)
+    pad_y = top - 0.011 - 5 * p - 0.012 - 0.04
+    g.append(slab("spawnkit_pad", (0.125, 0.08, 0.0003), mat("pad", (0.1, 0.105, 0.115), 0.3), loc=(x0 + main_w / 2, pad_y, z), corner=0.003))
+    g.append(slab("spawnkit_power", (0.009, 0.004, 0.0012), keys, loc=(x0 + main_w + gap + 2 * p, hy - 0.009, z), corner=0.0015))
+    # lid, opened about 112 degrees
+    lh = 0.236
+    hinge = Matrix.Translation((0, hy, bh + 0.002)) @ Matrix.Rotation(R(68), 4, "X")
+    lid = slab("spawnkit_lid", (lw, lh, 0.0065), luna, corner=0.008, bevel=0.0015)
+    lid.matrix_world = hinge @ Matrix.Translation((0, lh / 2, -0.0065))
+    lip = slab("spawnkit_lip", (0.07, 0.006, 0.0085), luna, corner=0.0025, bevel=0.0012)
+    lip.matrix_world = hinge @ Matrix.Translation((0, lh + 0.0015, -0.0072))
+    bz = slab("spawnkit_bezel", (lw - 0.006, lh - 0.006, 0.0005), dark, corner=0.006)
+    bz.matrix_world = hinge @ Matrix.Translation((0, lh / 2, 0))
+    sw, sh = 0.3446, 0.2154                                      # 16:10
+    scq = quad("spawnkit_screen", sw, sh, screen)
+    scq.matrix_world = hinge @ Matrix.Translation((0, 0.0125 + sh / 2, 0.0008))
+    cam = slab("spawnkit_webcam", (0.0025, 0.0025, 0.0003), glass, corner=0.0012)
+    cam.matrix_world = hinge @ Matrix.Translation((0, lh - 0.0035, 0.0005))
+    # the wordmark on the back of the lid, by the hinge corner, read from behind
+    word = text("spawnkit_word", "LEGION", 0.011, mat("word", (0.32, 0.33, 0.35), 0.25, 1.0))
+    word.matrix_world = hinge @ Matrix.Translation((lw / 2 - 0.03, 0.03, -0.0066)) @ Matrix.Rotation(R(180), 4, "Y")
+    g += [lid, lip, bz, scq, cam, word]
+    parent_all(g, (-0.42, 0.08, 0), R(22))
 
     # --- phone and board: phone-kvm ----------------------------------------------
     g = []
@@ -300,10 +351,58 @@ def build():
     parent_all(g, (0.12, -0.25, 0), R(-13))
 
     # --- mug ---------------------------------------------------------------------
-    prof = [(0, 0), (0.034, 0), (0.037, 0.003), (0.04, 0.09), (0.0385, 0.0915), (0.037, 0.09), (0.0345, 0.008), (0.032, 0.005), (0, 0.005)]
-    g = [lathe("deco_mug", prof, ceramic),
-         tube("deco_handle", [(0.038, 0, 0.072), (0.066, 0, 0.066), (0.066, 0, 0.03), (0.037, 0, 0.022)], 0.005, ceramic),
-         lathe("deco_coffee", [(0, 0.07), (0.0362, 0.07)], mat("coffee", (0.012, 0.006, 0.003), 1.0))]
+    # Hand-thrown stoneware by Roni Kol, signed R.K: a little oval, throwing rings, a wavy rim,
+    # speckled oatmeal glaze that breaks brown at the rim and stops unevenly above a raw clay foot.
+    def thrown(r, th, z):
+        """Where the wheel and the hands left a point at radius r, angle th, height z."""
+        r = r * (1 + 0.011 * math.cos(2 * th + 0.4) + 0.004 * math.sin(3 * th + 1.3))
+        if 0.012 < z < 0.086: r += 0.00022 * math.sin(2 * math.pi * z / 0.0085)
+        if z > 0.088: z += 0.0011 * math.sin(2 * th + 0.7) + 0.0005 * math.sin(5 * th + 2)
+        return r, z
+    outer = lambda z: 0.037 + (0.04 - 0.037) * (z - 0.003) / 0.087
+    inner = lambda z: 0.0345 + (0.037 - 0.0345) * (z - 0.008) / 0.082
+    GLAZE = 0.013                                                    # a profile row that becomes the glaze line
+    prof = ([(0, 0), (0.034, 0), (0.037, 0.003), (outer(0.008), 0.008), (outer(GLAZE), GLAZE)]
+            + [(outer(z), z) for z in (GLAZE + (0.09 - GLAZE) * i / 32 for i in range(1, 33))]
+            + [(0.0385, 0.0915)] + [(inner(z), z) for z in (0.09 - 0.082 * i / 30 for i in range(31))] + [(0.032, 0.005), (0, 0.005)])
+    speck = bpy.data.materials.new("glaze"); speck.use_nodes = True; nt = speck.node_tree
+    b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.16; b.inputs["Coat Weight"].default_value = 0.5
+    tc = nt.nodes.new("ShaderNodeTexCoord"); nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 700
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation = "CONSTANT"
+    ramp.color_ramp.elements[0].color = (0.79, 0.74, 0.64, 1); ramp.color_ramp.elements[1].position = 0.68
+    ramp.color_ramp.elements[1].color = (0.24, 0.15, 0.09, 1)
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"]); nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
+    rim, clay = mat("glaze_rim", (0.5, 0.36, 0.24), 0.2, coat=0.5), mat("clay", (0.5, 0.36, 0.26), 0.85)
+    ink = mat("incised", (0.11, 0.06, 0.03), 0.45)
+    mug = lathe("deco_mug", prof, speck, steps=64)
+    me = mug.data
+    for m in (rim, clay): me.materials.append(m)
+    nominal = [(math.hypot(v.co.x, v.co.y), v.co.z) for v in me.vertices]
+    for p in me.polygons:                                            # the lip breaks brown; below the glaze line is bare clay
+        rz = [nominal[i] for i in p.vertices]
+        if all(z >= 0.09 - 1e-6 for _, z in rz): p.material_index = 1
+        elif all(z <= GLAZE + 1e-6 and (r > 0.0335 or z < 1e-6) for r, z in rz): p.material_index = 2
+    for v, (r0, z0_) in zip(me.vertices, nominal):
+        th = math.atan2(v.co.y, v.co.x); r, z = thrown(r0, th, z0_)
+        if abs(z0_ - GLAZE) < 1e-6 and r0 > 0.0335:                  # where the dipped glaze stopped
+            z = GLAZE + 0.0016 * math.sin(3 * th + 1) + 0.0006 * math.sin(7 * th)
+        v.co.x, v.co.y, v.co.z = r * math.cos(th), r * math.sin(th), z
+    # R.K, scratched in with a slight forward slant; strokes in mm, u along the wall, v up.
+    strokes = [[(0, 0), (0, 12)], [(0, 12), (4.6, 11.7), (6.7, 9.4), (4.4, 6.7), (0.3, 6.5)], [(2.6, 6.5), (5.2, 2.9), (7.7, -0.3)],
+               [(10.1, 0.5), (10.7, 0.7)], [(13, 0), (13.1, 12)], [(19.4, 12.1), (16, 8.6), (13.4, 5.6)], [(15.1, 7.3), (17.6, 3.2), (20.1, -0.2)]]
+    face, z0 = R(50), 0.03                                           # the side that faces the room
+    def on_wall(u, v):
+        u = (u - 10 + 0.16 * v) / 1000; z = z0 + v / 1000
+        th = face + u / outer(z); r, z = thrown(outer(z), th, z); r -= 0.0001                 # sunk into the wall: a scratched line, not a wire
+        return (r * math.cos(th), r * math.sin(th), z)
+    sign = [tube(f"deco_sign{i}", [on_wall(*p) for p in s], 0.00042, ink, ring=1, along=5) for i, s in enumerate(strokes)]
+    coffee = lathe("deco_coffee", [(0, 0.07), (0.0356, 0.07)], mat("coffee", (0.012, 0.006, 0.003), 1.0), steps=64)
+    for v in coffee.data.vertices:                                   # the surface follows the oval wall
+        th = math.atan2(v.co.y, v.co.x); r = thrown(math.hypot(v.co.x, v.co.y), th, 0.07)[0]
+        v.co.x, v.co.y = r * math.cos(th), r * math.sin(th)
+    g = [mug, *sign, coffee,
+         tube("deco_handle", [(0.0385, 0, 0.073), (0.06, 0.001, 0.071), (0.0675, -0.0008, 0.052), (0.064, 0.0006, 0.031), (0.0375, 0, 0.021)], 0.0052, speck, ring=3, along=10)]
     parent_all(g, (-0.58, -0.2, 0), R(-140))
 
     # --- the carving sits where the real one goes; build.py imports it -----------

@@ -25,7 +25,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 20);
 const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, rotateSpeed: 0.55, zoomSpeed: 0.8, screenSpacePanning: true,
-  minDistance: 0.22, maxDistance: 3, minPolarAngle: 0.35, maxPolarAngle: 1.47, minAzimuthAngle: -1.05, maxAzimuthAngle: 1.05 });
+  minDistance: 0.22, maxDistance: 4.5, minPolarAngle: 0.02, maxPolarAngle: Math.PI - 0.02 });
+// The room's inside (scene.py, in page axes): only its walls, floor and ceiling stop the camera.
+const ROOM = { x: [-1.5, 2.6], y: [-0.74, 1.9], z: [-0.37, 3.2] }, GAP = 0.06;
+const inRoom = (v, gap) => { for (const k of "xyz") v[k] = THREE.MathUtils.clamp(v[k], ROOM[k][0] + gap, ROOM[k][1] - gap); };
 
 // ---------------------------------------------------------------- what the screens and paper show
 function canvas(w, h, draw) {
@@ -34,16 +37,61 @@ function canvas(w, h, draw) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
   return t;
 }
-const terminal = () => canvas(1280, 800, (g, w, h) => {
-  g.fillStyle = "#0b1210"; g.fillRect(0, 0, w, h);
-  g.font = `500 40px ${MONO}`; g.textBaseline = "top";
-  const rows = [["$ ", "home-config build"], ["", "building the Home Manager generation"],
-    ["ok ", "packages  shell  dotfiles  desktop"], ["", ""], ["$ ", "host-config service-apply"],
-    ["ok ", "system packages"], ["ok ", "drivers"], ["ok ", "daemons"], ["", "changed=1  failed=0"], ["", ""], ["$ ", "\u2588"]];
+// The laptop runs Ubuntu with KDE Plasma: a wallpaper, a floating panel along the bottom,
+// and a terminal window in Breeze Dark applying spawn-kit.
+const SANS = '"Noto Sans", "Segoe UI", system-ui, sans-serif';
+const terminal = () => canvas(1600, 1000, (g, w, h) => {
+  const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, "#0f1d3d"); bg.addColorStop(0.55, "#1c4f86"); bg.addColorStop(1, "#2d8bb3");
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  for (const [pts, a] of [[[0, 640, 520, 300, 1100, 1000, 0, 1000], 0.1], [[700, 0, 1600, 0, 1600, 520], 0.08], [[900, 1000, 1600, 380, 1600, 1000], 0.12]]) {
+    g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.fill();
+  }
+  g.textBaseline = "middle";
+  // the window: Breeze Dark title bar over the terminal
+  const X = 110, Y = 56, W = 1380, H = 816, T = 50;
+  g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 40; g.shadowOffsetY = 10;
+  g.fillStyle = "#202326"; g.beginPath(); g.roundRect(X, Y, W, H, 8); g.fill(); g.shadowColor = "transparent";
+  g.fillStyle = "#2a2e32"; g.beginPath(); g.roundRect(X, Y, W, T, [8, 8, 0, 0]); g.fill();
+  g.fillStyle = "#fcfcfc"; g.font = `600 22px ${SANS}`; g.textAlign = "center"; g.fillText("spawn-kit : bash \u2014 Konsole", X + W / 2, Y + T / 2);
+  g.textAlign = "left"; g.strokeStyle = "#fcfcfc"; g.lineWidth = 2.5; g.lineCap = "round";
+  const bx = X + W - 30, by = Y + T / 2;
+  g.beginPath(); g.moveTo(bx - 116, by - 4); g.lineTo(bx - 108, by + 4); g.lineTo(bx - 100, by - 4);       // minimize
+  g.moveTo(bx - 66, by + 4); g.lineTo(bx - 58, by - 4); g.lineTo(bx - 50, by + 4); g.stroke();             // maximize
+  g.fillStyle = "#da4453"; g.beginPath(); g.arc(bx, by, 12, 0, 7); g.fill();                              // close
+  g.strokeStyle = "#202326"; g.beginPath(); g.moveTo(bx - 5, by - 5); g.lineTo(bx + 5, by + 5); g.moveTo(bx + 5, by - 5); g.lineTo(bx - 5, by + 5); g.stroke();
+  g.fillStyle = "#31363b"; g.beginPath(); g.roundRect(X + 18, Y + 13, 24, 24, 4); g.fill();
+  g.fillStyle = "#fcfcfc"; g.font = `700 15px ${MONO}`; g.fillText(">_", X + 21, Y + 26);
+  // the shell
+  g.font = `500 29px ${MONO}`;
+  const at = "shmuel@legion", dir = "~/repos/skamensky/spawn-kit";
+  const rows = [["$", "home-config build"], ["", "building the Home Manager generation"], ["ok", "packages  shell  dotfiles  desktop"], [],
+    ["$", "host-config service-apply"], ["ok", "system packages"], ["ok", "drivers"], ["ok", "daemons"], ["", "changed=1  failed=0"], [], ["$", "\u2588"]];
   rows.forEach(([a, b], i) => {
-    const y = 70 + i * 62; g.fillStyle = a === "$ " ? "#6f8cff" : "#5fd38d"; g.fillText(a, 64, y);
-    g.fillStyle = a === "$ " ? "#f3f5f2" : a ? "#c9d3ce" : "#8b9893"; g.fillText(b, 64 + g.measureText(a).width, y);
+    let x = X + 30; const y = Y + T + 46 + i * 60;
+    const put = (s, c) => { g.fillStyle = c; g.fillText(s, x, y); x += g.measureText(s).width; };
+    if (a === "$") { put(at, "#1cdc9a"); put(":", "#fcfcfc"); put(dir, "#3daee9"); put("$ ", "#fcfcfc"); put(b, "#fcfcfc"); }
+    else if (a === "ok") { put("ok  ", "#1cdc9a"); put(b, "#cfd4d8"); }
+    else if (b) put(b, "#8f979e");
   });
+  // the floating panel
+  const P = 58, py = h - P - 10;
+  g.fillStyle = "rgba(32,35,38,.94)"; g.beginPath(); g.roundRect(10, py, w - 20, P, 10); g.fill();
+  g.fillStyle = "#3daee9"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(44 + (i % 3) * 10, py + P / 2 - 10 + Math.floor(i / 3) * 10, 3.4, 0, 7); g.fill(); }   // launcher
+  const tasks = [
+    (x, y) => { g.fillStyle = "#1d99f3"; g.beginPath(); g.roundRect(x - 17, y - 11, 34, 25, 4); g.fill(); g.fillStyle = "#6cc1f7"; g.fillRect(x - 17, y - 15, 15, 6); },   // files
+    (x, y) => { g.strokeStyle = "#cfd4d8"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 16, 0, 7); g.moveTo(x - 16, y); g.lineTo(x + 16, y); g.ellipse(x, y, 7, 16, 0, 0, 7); g.stroke(); },   // browser
+    (x, y) => { g.fillStyle = "#31363b"; g.beginPath(); g.roundRect(x - 18, y - 15, 36, 30, 5); g.fill(); g.fillStyle = "#fcfcfc"; g.font = `700 16px ${MONO}`; g.fillText(">_", x - 12, y + 1); },   // terminal
+  ];
+  tasks.forEach((draw, i) => { const x = 118 + i * 62, y = py + P / 2; draw(x, y); });
+  g.fillStyle = "#3daee9"; g.fillRect(118 + 2 * 62 - 18, py + P - 5, 36, 3);                                  // the terminal is the open window
+  g.fillStyle = "#fcfcfc"; g.textAlign = "right"; g.font = `500 21px ${SANS}`; g.fillText("14:32", w - 34, py + P / 2 - 10);
+  g.font = `400 16px ${SANS}`; g.fillStyle = "#cfd4d8"; g.fillText("Monday, 30/11", w - 34, py + P / 2 + 13); g.textAlign = "left";
+  g.strokeStyle = "#fcfcfc"; g.lineWidth = 2.5;
+  const tx = w - 290, ty = py + P / 2;
+  for (const r of [6, 12, 18]) { g.beginPath(); g.arc(tx, ty + 8, r, -2.4, -0.74); g.stroke(); }                        // wifi
+  g.strokeRect(tx + 36, ty - 8, 30, 16); g.fillStyle = "#fcfcfc"; g.fillRect(tx + 39, ty - 5, 19, 10); g.fillRect(tx + 66, ty - 3, 3, 6);   // battery
+  g.beginPath(); g.moveTo(tx + 86, ty - 4); g.lineTo(tx + 92, ty - 4); g.lineTo(tx + 99, ty - 10); g.lineTo(tx + 99, ty + 10); g.lineTo(tx + 92, ty + 4); g.lineTo(tx + 86, ty + 4); g.closePath(); g.fill();   // volume
 });
 const phone = () => canvas(540, 1200, (g, w, h) => {
   const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#1b2a6b"); sky.addColorStop(1, "#0d1330");
@@ -79,7 +127,7 @@ const DRAWN = { spawnkit_screen: () => lit(terminal()), kvm_screen: () => lit(ph
 
 // ---------------------------------------------------------------- reflections: a small picture of the room
 async function reflections() {
-  const img = new Image(); img.src = "/env.webp?2"; await img.decode();
+  const img = new Image(); img.src = "/env.webp?3"; await img.decode();
   const c = new OffscreenCanvas(img.width, img.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const src = g.getImageData(0, 0, c.width, c.height).data, out = new Uint16Array(src.length), one = THREE.DataUtils.toHalfFloat(1);
   const lut = Uint16Array.from({ length: 256 }, (_, v) => THREE.DataUtils.toHalfFloat((v / 255) ** 3 * 16));   // stored as cube root of light / 16
@@ -175,12 +223,9 @@ function frame(now) {
     camera.setViewOffset(W, H, off[0] * W, off[1] * H, W, H); camera.lookAt(controls.target);
     if (k === 1) { fly = null; controls.enabled = true; } kick();
   } else {
-    controls.target.x = THREE.MathUtils.clamp(controls.target.x, -0.72, 0.72);
-    controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0, 0.35);
-    controls.target.z = THREE.MathUtils.clamp(controls.target.z, -0.34, 0.36);
+    inRoom(controls.target, GAP * 2);
     if (controls.update()) kick();
-    const p = camera.position;                             // stay inside the room
-    p.x = THREE.MathUtils.clamp(p.x, -1.38, 2.45); p.y = THREE.MathUtils.clamp(p.y, 0.05, 1.8); p.z = Math.min(p.z, 3.05);
+    inRoom(camera.position, GAP);
   }
   // the steam is the only thing that moves by itself: redraw for it about 30 times a second, and only while the mug is in view
   steam.rotation.y = Math.atan2(camera.position.x - steam.position.x, camera.position.z - steam.position.z);
@@ -251,7 +296,7 @@ addEventListener("hashchange", () => route());
 // A picture that fails leaves the soft one in place.
 async function sharpen(name) {
   if (!slots[name]) return;
-  const r = await fetch(`/desk/${name}${boot.small ? "-s" : ""}.webp?3`); if (!r.ok) return;
+  const r = await fetch(`/desk/${name}${boot.small ? "-s" : ""}.webp?4`); if (!r.ok) return;
   const img = await createImageBitmap(await r.blob(), { premultiplyAlpha: "none" });   // decoded off the main thread
   const old = slots[name][0][0][slots[name][0][1]], t = new THREE.Texture(img);
   for (const k of ["flipY", "colorSpace", "channel", "wrapS", "wrapT", "magFilter", "minFilter", "anisotropy"]) t[k] = old[k];
@@ -260,7 +305,7 @@ async function sharpen(name) {
   old.dispose(); old.source.data?.close?.(); kick();
 }
 // ---------------------------------------------------------------- then the carving at full detail
-const carving = () => boot.pull(boot.small ? "/foot-s.glb?3" : "/foot.glb?3", boot.small ? 1361688 : 7090204, 90).then(parse).then(full => {
+const carving = () => boot.pull(boot.small ? "/foot-s.glb?4" : "/foot.glb?4", boot.small ? 1360852 : 7087924, 90).then(parse).then(full => {
   const foot = full.scene.getObjectByName("foot"); if (!foot) return;
   const m = foot.material; m.envMapIntensity = 0.9; m.emissiveMap.anisotropy = Math.min(8, maxAniso);
   Object.assign(m, { transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -1 });
