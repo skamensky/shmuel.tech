@@ -75,6 +75,7 @@
   .page b { font-weight: 600; display: block; }
   .page span { color: var(--soft); font-size: 15px; line-height: 1.4; display: block; margin-top: 2px; }
   .page a:hover b { color: var(--blue); }
+  .page .own { grid-column: 1 / -1; } .page .own b { color: var(--blue); }
   .home { position: fixed; right: clamp(22px, 5vw, 72px); top: clamp(22px, 5vw, 72px); font-size: 15px; color: var(--soft); display: none; }
   .t:target ~ main .home { display: block; }
   .detail { display: none; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(18px, 4vw, 64px); align-items: center; }
@@ -246,6 +247,7 @@
         <div class="go"><a href="https://blog.shmuel.tech/post/carved-foot-benchmark/">Read how it was done</a><a href="https://blog.shmuel.tech/foot/">Turn it around in 3D</a><a href="#work">All work</a></div></div>
     </article>
     <ul class="page writing">
+      <li class="own"><a href="https://blog.shmuel.tech/post/how-i-write/"><b>Written by me, not by AI</b><span>I talk every post out myself; a model only tidies the transcript and gives feedback. Here's how.</span></a></li>
       <li><a href="https://blog.shmuel.tech/post/carved-foot-benchmark/"><b>The carved-foot benchmark</b><span>How close can a model get to a real wooden carving, from photos alone? November 2026</span></a></li>
       <li><a href="https://blog.shmuel.tech/"><b>All posts</b><span>blog.shmuel.tech</span></a></li>
     </ul>
