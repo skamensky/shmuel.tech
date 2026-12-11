@@ -3,7 +3,7 @@
 #   deploy/deploy.sh            both sites
 #   deploy/deploy.sh blog       blog.shmuel.tech only
 #   deploy/deploy.sh main-site  shmuel.tech only
-#   deploy/deploy.sh dns        point shmuel.tech, www and blog at the VM (see deploy/dns.py)
+#   deploy/deploy.sh dns        point shmuel.tech, www, blog and radar at the VM (see deploy/dns.py)
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 vm() {
