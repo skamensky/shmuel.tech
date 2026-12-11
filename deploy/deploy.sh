@@ -21,7 +21,7 @@ blog() {
 	work=$(mktemp -d)
 	cp -r "$root/services/blog" "$work/site"
 	rm -rf "$work/site/public" "$work/site/public-drafts"
-	docker run --rm -u "$(id -u):$(id -g)" -v "$work:/work" ghcr.io/gohugoio/hugo:latest \
+	docker run --rm -u "$(id -u):$(id -g)" -v "$work:/work" ghcr.io/gohugoio/hugo:v0.172.0 \
 		--source /work/site --destination /work/out --minify --enableGitInfo=false --cacheDir /work/cache
 	publish "$work/out" blog
 	rm -rf "$work"

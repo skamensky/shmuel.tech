@@ -4,7 +4,7 @@
   {{- if $index }},{{ end -}}
   {
     "title": {{ $page.Title | jsonify }},
-    "description": {{ $page.Params.description | default $page.Summary | plainify | jsonify }},
+    "description": {{ $page.Description | default $page.Summary | plainify | jsonify }},
     "url": {{ $page.RelPermalink | jsonify }},
     "tags": {{ $page.Params.tags | jsonify }}
   }

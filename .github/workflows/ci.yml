@@ -9,12 +9,14 @@ jobs:
   build-blog:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
       # Publishing is deploy/deploy.sh, run from a machine that can reach the personal VM.
+      # Same image and user as deploy.sh: Hugo runs as the runner's user so it owns /work.
       - name: Build the blog
         run: |
-          mkdir out && chmod 777 out services/blog
-          docker run --rm -v "$PWD/services/blog:/site" -v "$PWD/out:/out" ghcr.io/gohugoio/hugo:latest \
-            --source /site --destination /out --minify --enableGitInfo=false
+          work=$(mktemp -d)
+          cp -r services/blog "$work/site"
+          docker run --rm -u "$(id -u):$(id -g)" -v "$work:/work" ghcr.io/gohugoio/hugo:v0.172.0 \
+            --source /work/site --destination /work/out --minify --enableGitInfo=false --cacheDir /work/cache
