@@ -1,7 +1,12 @@
 - Unpublished posts: a post about a project still in progress is written and kept on the blog, but only Shmuel sees it, signed in with Google through the personal Supabase. That sign-in is being built in a separate session; until it lands, such posts stay `draft: true`. Publish each one when its project is done.
 - Blog posts. Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`, `~/.codex/session_index.jsonl`) and the project repositories.
   - jachnun-heaven: a path-traced heaven of jachnun, built as code in Blender.
-  - photo-search: the Google Photos Takeout pipeline and local search.
+  - Drafted (draft: true), to talk over and finish: agents-run-my-home, radar, and the Photos and places series (photos-takeout, photos-live, photos-location). Each ends with an HTML comment listing what must stay out.
+  - thermo-board: a thermometer PCB generated from Python and checked (ERC, DRC against JLCPCB's rules, ngspice, simavr) before anything is ordered; hardware designed by agents.
+  - Personal Cloud as the phone's default Phone, Messages and keyboard: my own keyboard with live dictation and a rewrite step.
+  - radar builds radar: improvements dictated from the phone become build agents, tested in a hermetic world with fake data.
+  - Sealed payloads in a personal stack: AES-256-GCM under a pre-shared key between the Edge Functions and the VM, because ssh2 has no post-quantum key exchange.
+  - youtube-history: monthly Takeout into SQLite, since YouTube's API has had no watch history since 2016.
   - eleos: an agent harness.
   - flight-data (short): during the war with Iran every airline promised flights and cancelled at the last minute; OpenSky's actual arrivals and departures showed which ones really flew, so I knew whom to book.
   - safe-phone: unpublished until the project is done.
