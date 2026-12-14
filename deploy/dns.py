@@ -1,4 +1,4 @@
-"""Point shmuel.tech, www, blog and radar at the personal VM.
+"""Point shmuel.tech, www, blog, radar and voice at the personal VM.
 
 Runs on the VM, whose static address is the one Namecheap's API accepts.
 deploy/deploy.sh dns sends the /hosting credentials on standard input.
@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 VM = "35.209.238.249"
-OURS = {"@", "www", "blog", "www.blog", "radar"}
+OURS = {"@", "www", "blog", "www.blog", "radar", "voice"}
 
 creds = json.load(sys.stdin)
 base = dict(ApiUser=creds["NAMECHEAP_API_USER"], ApiKey=creds["NAMECHEAP_API_KEY"],
