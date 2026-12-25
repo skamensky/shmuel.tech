@@ -1,10 +1,10 @@
-- Unpublished posts: a post about a project still in progress is written and kept on the blog, but only Shmuel sees it, signed in with Google through the personal Supabase. That sign-in is being built in a separate session; until it lands, such posts stay `draft: true`. Publish each one when its project is done.
+- Unpublished posts: a post about a project still in progress is written and kept on the blog, but only Shmuel sees it, signed in with the personal cloud. That sign-in is being built in a separate session; until it lands, such posts stay `draft: true`. Publish each one when its project is done.
 - Blog posts. Gather the story, numbers and pictures for each from the Claude and Codex session transcripts (`~/.claude/projects/`, `~/.codex/sessions/`, `~/.codex/session_index.jsonl`) and the project repositories.
   - jachnun-heaven: a path-traced heaven of jachnun, built as code in Blender.
   - Drafted (draft: true), to talk over and finish: agents-run-my-home, radar, and the Photos and places series (photos-takeout, photos-live, photos-location). Each ends with an HTML comment listing what must stay out.
   - thermo-board: a thermometer PCB generated from Python and checked (ERC, DRC against JLCPCB's rules, ngspice, simavr) before anything is ordered; hardware designed by agents.
   - radar builds radar: improvements dictated from the phone become build agents, tested in a hermetic world with fake data.
-  - Sealed payloads in a personal stack: AES-256-GCM under a pre-shared key between the Edge Functions and the VM, because ssh2 has no post-quantum key exchange.
+  - Sealed payloads in a personal stack: AES-256-GCM under a pre-shared key between the server and the VM, first needed because the SSH library had no post-quantum key exchange.
   - youtube-history: monthly Takeout into SQLite, since YouTube's API has had no watch history since 2016.
   - eleos: an agent harness.
   - flight-data (short): during the war with Iran every airline promised flights and cancelled at the last minute; OpenSky's actual arrivals and departures showed which ones really flew, so I knew whom to book.
@@ -14,7 +14,7 @@
     - The overview.
     - The personal MCP and its shell tool: Claude Code and Codex run any command through it, without a permission prompt per command or their guardrail rules.
     - The phone app: drafted as the series The phone I own (own-phone, own-phone-calls, own-phone-keyboard, own-phone-recordings).
-    - One sign-in, everything else as tools: the personal MCP (a Supabase Edge Function) is added to any client once, signed in through Supabase OAuth, and carries WhatsApp, lists, file reading and uploads, meat4pets, and the shell on agent-vm and any tailnet machine. No new connector per service.
+    - One sign-in, everything else as tools: the personal MCP (part of my own Go server) is added to any client once, signed in through that server's own OAuth, and carries WhatsApp, lists, file reading and uploads, meat4pets, and the shell on agent-vm and any tailnet machine. No new connector per service.
     - google-automation: my own Go CLI on my own Google OAuth app, for Gmail, Calendar, Contacts, Drive, Docs, Sheets and the rest. It is not an MCP tool: agents run it themselves, on the laptop or on agent-vm through the MCP's shell, with each account's refresh token kept in personal secrets. Unlike most connectors, which take one account, it works with any number of accounts (personal, a family member's, work). Keep examples anonymous: no names, addresses or employers. I own the code and the OAuth app, so I decide what it can do, and a missing feature is a code change instead of waiting for a connector.
     - arnona-bot.
     - Taxes, with the bank records automation. Don't mention filing late.
