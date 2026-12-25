@@ -12,8 +12,8 @@ import urllib.parse
 import urllib.request
 
 VM = "35.209.238.249"
-# safe-phone/infra/oracle: the trial server's address until the free server takes over.
-CLOUD = "84.13.84.171"
+# safe-phone/infra/oracle: the free server's reserved address.
+CLOUD = "129.159.142.236"
 OURS = {name: VM for name in ("@", "www", "blog", "www.blog", "radar", "voice")} | {"cloud": CLOUD}
 
 creds = json.load(sys.stdin)
