@@ -1,16 +1,16 @@
 # shmuel.tech
 
 The source of [shmuel.tech](https://shmuel.tech) and [blog.shmuel.tech](https://blog.shmuel.tech).
-Both are static files that Caddy serves from the personal VM.
+Both are static files that the personal cloud serves.
 
 | Path | What it is |
 | --- | --- |
 | `services/main-site/public/` | The homepage, published as it is |
 | `services/main-site/desk-src/` | Builds the homepage's 3D desk: `build.py` bakes it in Blender, `pack.py` turns the bake into the files the page loads |
 | `services/blog/` | The blog, a Hugo site |
-| `deploy/sites.caddy` | The Caddy configuration for both sites |
-| `deploy/deploy.sh` | Publishes to the VM |
-| `deploy/dns.py` | Points the domain's records at the VM |
+| safe-phone `infra/oracle/web/Caddyfile` | How the personal cloud serves both sites |
+| `deploy/deploy.sh` | Publishes to the personal cloud |
+| `deploy/dns.py` | Points the domain's records at the personal cloud |
 
 ## Publishing
 
@@ -18,10 +18,11 @@ Both are static files that Caddy serves from the personal VM.
 deploy/deploy.sh            # both sites
 deploy/deploy.sh main-site  # shmuel.tech only
 deploy/deploy.sh blog       # blog.shmuel.tech only (builds it with Hugo in Docker)
-deploy/deploy.sh dns        # point shmuel.tech, www and blog at the VM
+deploy/deploy.sh dns        # point shmuel.tech, www, blog and the other names at it
 ```
 
-Publishing needs `gcloud` access to the VM. The DNS step reads its Namecheap
+Publishing goes over Tailscale SSH. The DNS step runs on the old VM, the only address
+Namecheap answers, and reads its Namecheap
 credentials from the personal secret store. CI only checks that the blog builds.
 
 ## Working on the blog
