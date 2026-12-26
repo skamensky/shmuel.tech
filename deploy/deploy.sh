@@ -29,9 +29,8 @@ dns() {
 	secrets=$(mktemp)
 	trap 'rm -f "$secrets"' EXIT
 	python3 ~/repos/skamensky/personal-gcp/scripts/personal-secrets.py get /hosting --output "$secrets" >/dev/null
-	# Namecheap answers only the old VM's address. Before that VM goes, allow the cloud's (129.159.142.236) there.
-	gcloud compute ssh safe-phone-controller --project=shmuel-safe-phone --zone=us-central1-a \
-		--tunnel-through-iap --account=shmuelkamensky@gmail.com --command "python3 -c $(printf %q "$(cat "$root/deploy/dns.py")")" < "$secrets"
+	# Namecheap's API answers only the server's address.
+	tailscale ssh ubuntu@personal-cloud docker exec -i personal-cloud-agent-1 python3 -c "$(printf %q "$(cat "$root/deploy/dns.py")")" < "$secrets"
 }
 
 case "${1:-all}" in
