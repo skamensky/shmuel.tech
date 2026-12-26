@@ -1,6 +1,6 @@
-"""Point shmuel.tech, www, blog, radar and voice at the personal VM, and cloud at the Oracle server.
+"""Point every shmuel.tech name at the personal cloud's server on Oracle.
 
-Runs on the VM, whose static address is the one Namecheap's API accepts.
+Runs on the old Google VM, whose static address is the one Namecheap's API accepts.
 deploy/deploy.sh dns sends the /hosting credentials on standard input.
 Namecheap replaces the whole record set on every write, so every other
 record is read first and sent back unchanged.
@@ -14,7 +14,7 @@ import urllib.request
 VM = "35.209.238.249"
 # safe-phone/infra/oracle: the free server's reserved address.
 CLOUD = "129.159.142.236"
-OURS = {name: VM for name in ("@", "www", "blog", "www.blog", "radar", "voice")} | {"cloud": CLOUD}
+OURS = {name: CLOUD for name in ("@", "www", "blog", "www.blog", "radar", "voice", "safe-phone", "cloud")}
 
 creds = json.load(sys.stdin)
 base = dict(ApiUser=creds["NAMECHEAP_API_USER"], ApiKey=creds["NAMECHEAP_API_KEY"],
