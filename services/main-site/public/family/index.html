@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f9fcf9" />
+    <title>Kamensky · Family tree</title>
+    <link rel="stylesheet" href="tree.css" />
+    <script defer src="tree.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="home" aria-label="Kamensky family home">
+        <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+          <rect width="40" height="40" rx="13" fill="#18594c" />
+          <path
+            d="M20 32V16M20 24Q8 24 8 12Q20 12 20 24M20 24Q32 24 32 12Q20 12 20 24"
+            stroke="#f6e3b5"
+            stroke-width="2.6"
+          /></svg
+        ><span>Kamensky <b>Family</b></span>
+      </button>
+      <nav><button id="tree">Tree</button><button id="list">List</button></nav>
+      <label
+        ><svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" /></svg
+        ><input
+          type="search"
+          placeholder="Find a name, year or town"
+          aria-label="Find a name, year or town"
+          id="search"
+      /></label>
+      <button id="share">Share ↗</button>
+    </header>
+    <main>
+      <div id="filters"></div>
+      <div id="stage"><div id="canvas"></div></div>
+      <div id="directory" hidden></div>
+      <div id="tools">
+        <button id="minus" aria-label="Zoom out">−</button
+        ><button id="fit">Whole tree</button
+        ><button id="plus" aria-label="Zoom in">+</button>
+      </div>
+      <button id="center">◎ Center</button>
+      <div id="notice" role="status">Opening the tree…</div>
+    </main>
+    <dialog id="sheet"></dialog>
+  </body>
+</html>
