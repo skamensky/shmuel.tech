@@ -9,10 +9,14 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 publish() { # publish <local dir> <name under /sites/shmuel.tech>
 	local script="set -e; d=/sites/shmuel.tech
 		rm -rf \$d/$2.new \$d/$2.old; mkdir \$d/$2.new; tar -C \$d/$2.new -xz
-		if [ '$2' = main ] && [ -d \$d/main.new/family ] && [ ! -e \$d/main.new/family/family.bin ]; then
-            cp \$d/main/family/family.bin \$d/main/family/history.json \$d/main.new/family/
-        fi
-        chmod -R a+rX \$d/$2.new; [ -d \$d/$2 ] && mv \$d/$2 \$d/$2.old; mv \$d/$2.new \$d/$2; rm -rf \$d/$2.old"
+		if [ '$2' = main ] && [ -d \$d/main.new/family ]; then
+			for file in family.bin history.json public.json; do
+				if [ ! -e \$d/main.new/family/\$file ]; then
+					cp \$d/main/family/\$file \$d/main.new/family/
+				fi
+			done
+		fi
+		chmod -R a+rX \$d/$2.new; [ -d \$d/$2 ] && mv \$d/$2 \$d/$2.old; mv \$d/$2.new \$d/$2; rm -rf \$d/$2.old"
 	tar -C "$1" -cz . | tailscale ssh ubuntu@personal-cloud docker exec -i personal-cloud-agent-1 bash -c "$(printf %q "$script")"
 }
 

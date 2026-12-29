@@ -317,7 +317,7 @@ function details(id) {
       "</h2>" +
       [...set].map((n) => row(n)).join("");
   if (!groups.size) html += "<p>No other linked people in this edition.</p>";
-  if (key && id !== root) {
+  if (id !== root) {
     const q = [root],
       prev = new Map([[root, null]]);
     for (const k of q) {
@@ -348,7 +348,7 @@ function details(id) {
     "<small>" +
     (key
       ? "Private family edition"
-      : "Historical edition · Only profiles with a recorded death year are shown.") +
+      : "Public family tree · Names and relationships") +
     "</small>";
   sheet.innerHTML = html;
   sheet.querySelector(".close").onclick = () => sheet.close();
@@ -437,7 +437,7 @@ document.onclick = (e) => {
 async function start() {
   const params = new URLSearchParams(location.hash.slice(1));
   key = params.get("k") || "";
-  const response = await fetch(key ? "family.bin" : "history.json", {
+  const response = await fetch(key ? "family.bin" : "public.json", {
     cache: "no-store",
   });
   if (key) {
@@ -482,18 +482,13 @@ async function start() {
   }
   const groups = [["", "Everyone"]];
   for (const [i, id] of db.branches.entries()) {
-    groups.push([
-      id,
-      key
-        ? ["Father’s side", "Mother’s side"][i]
-        : people[id].name.split(" ").at(-1),
-    ]);
+    groups.push([id, ["Father’s side", "Mother’s side"][i]]);
     for (const n of [...walk(id, "parent"), ...walk(id, "child")])
       people[n].color = "abcd"[i % 4];
   }
   people[root].color = "";
-  if (!key) {
-    search.placeholder = "Find a name or year";
+  if (key) {
+    search.placeholder = "Find a name, year or town";
     search.setAttribute("aria-label", search.placeholder);
   }
   $("filters").innerHTML = groups
@@ -535,7 +530,7 @@ async function start() {
   const id = params.get("p");
   choose(Object.hasOwn(people, id) ? id : root);
   message(
-    (key ? "Private" : "Historical") +
+    (key ? "Private" : "Public") +
       " · " +
       ids.length.toLocaleString() +
       " people · Tap any name",

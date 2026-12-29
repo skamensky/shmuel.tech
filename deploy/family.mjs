@@ -1,10 +1,10 @@
-// Build the two website editions from a resolved Family Desk graph.
+// Build the website editions from a resolved Family Desk graph.
 // Run with node deploy/family.mjs <private graph file> <private key JSON file>.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createCipheriv, randomBytes, createHash } from "node:crypto";
 const read = (file) => JSON.parse(readFileSync(file));
 const { names, links, geni } = read(process.argv[2]);
-const { key } = read(process.argv[3]);
+
 const dir = new URL("../services/main-site/public/family/", import.meta.url);
 const id = (k) => createHash("sha256").update(k).digest("hex").slice(0, 16);
 function year(s) {
@@ -47,17 +47,27 @@ function edition(full) {
     .map(id)
     .filter((i) => people[i]);
   console.log(
-    full ? "Private" : "History",
+    full ? "Full" : "History",
     Object.keys(people).length,
     edges.length,
   );
   return JSON.stringify({ people, links: edges, root, branches });
 }
+// The public graph is allowlisted independently of the richer editions.
+const full = edition(true);
+const graph = JSON.parse(full);
+for (const [k, person] of Object.entries(graph.people)) {
+  graph.people[k] = { name: person.name };
+}
+writeFileSync(new URL("public.json", dir), JSON.stringify(graph));
+// Without a key, refresh only the public graph.
+if (!process.argv[3]) process.exit(0);
+const { key } = read(process.argv[3]);
 const iv = randomBytes(12),
   cipher = createCipheriv("aes-256-gcm", Buffer.from(key, "base64url"), iv);
 const data = Buffer.concat([
   iv,
-  cipher.update(edition(true)),
+  cipher.update(full),
   cipher.final(),
   cipher.getAuthTag(),
 ]);
