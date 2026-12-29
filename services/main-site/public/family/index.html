@@ -8,55 +8,84 @@
     />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f9fcf9" />
-    <title>Kamensky · Family tree</title>
-    <link rel="stylesheet" href="tree.css" />
-    <script defer src="tree.js?v=2"></script>
+    <meta name="theme-color" content="#ffffff" />
+    <title>The Kamensky Family</title>
+    <link rel="stylesheet" href="tree.css?v=4" />
+    <script defer src="tree.js?v=4"></script>
   </head>
   <body>
-    <header>
-      <button id="home" aria-label="Kamensky family home">
-        <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
-          <rect width="40" height="40" rx="13" fill="#18594c" />
+    <header id="top">
+      <button id="home" aria-label="The Kamensky Family, back to the start">
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#3f7d55" />
           <path
-            d="M20 32V16M20 24Q8 24 8 12Q20 12 20 24M20 24Q32 24 32 12Q20 12 20 24"
-            stroke="#f6e3b5"
-            stroke-width="2.6"
-          /></svg
-        ><span>Kamensky <b>Family</b></span>
+            d="M20 31V22M11.500 10v4.500Q11.500 22 20 22T28.500 14.500V10"
+            fill="none"
+            stroke="#fff"
+            stroke-width="4.500"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>The Kamensky <b>Family</b></span>
       </button>
-      <nav><button id="tree">Tree</button><button id="list">List</button></nav>
-      <label
-        ><svg
+      <label id="find">
+        <svg
+          viewBox="0 0 24 24"
           width="20"
           height="20"
-          viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="2"
+          stroke-width="2.200"
+          stroke-linecap="round"
+          aria-hidden="true"
         >
-          <circle cx="10" cy="10" r="7" />
-          <path d="m15 15 6 6" /></svg
-        ><input
-          type="search"
-          placeholder="Find a name"
-          aria-label="Find a name"
+          <circle cx="10.500" cy="10.500" r="6.500" />
+          <path d="m15.500 15.500 5 5" />
+        </svg>
+        <input
           id="search"
-      /></label>
-      <button id="share">Share ↗</button>
+          type="search"
+          placeholder="Name or year"
+          aria-label="Find a name or year"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+      </label>
+      <nav aria-label="View">
+        <button id="tree" aria-pressed="true">Tree</button
+        ><button id="list" aria-pressed="false">List</button>
+      </nav>
+      <button id="share">Share</button>
     </header>
     <main>
-      <div id="filters"></div>
-      <div id="stage"><div id="canvas"></div></div>
+      <div id="stage" aria-label="Family tree"><div id="canvas"></div></div>
       <div id="directory" hidden></div>
-      <div id="tools">
+      <div id="filters" role="group" aria-label="Family branch"></div>
+      <svg id="map" aria-hidden="true"></svg>
+      <button id="center">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.200"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="m3 11 9-7 9 7M6 9.500V20h12V9.500" />
+        </svg>
+        Home
+      </button>
+      <div id="tools" role="group" aria-label="Zoom">
         <button id="minus" aria-label="Zoom out">−</button
-        ><button id="fit">Whole tree</button
+        ><button id="fit">Fit view</button
         ><button id="plus" aria-label="Zoom in">+</button>
       </div>
-      <button id="center">◎ Center</button>
       <div id="notice" role="status">Opening the tree…</div>
     </main>
-    <dialog id="sheet"></dialog>
+    <dialog id="sheet" aria-labelledby="person"></dialog>
   </body>
 </html>

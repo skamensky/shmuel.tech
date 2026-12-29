@@ -56,8 +56,36 @@ function edition(full) {
 // The public graph is allowlisted independently of the richer editions.
 const full = edition(true);
 const graph = JSON.parse(full);
-for (const [k, person] of Object.entries(graph.people)) {
-  graph.people[k] = { name: person.name };
+// A Geni date can contain a location, age or cause of death. Publish only dates.
+function date(value) {
+  const line = value?.split(/[\n(]/)[0].trim() || "";
+  return (/\d/.test(line) ||
+    /^(January|February|March|April|May|June|July|August|September|October|November|December)$/i.test(
+      line,
+    )) &&
+    /^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December|circa|before|after|estimated|between|and)\b|[0-9, .-])+$/i.test(
+      line,
+    )
+    ? line
+    : undefined;
+}
+for (const [k, name] of Object.entries(names)) {
+  const profile = geni[k];
+  const person = { name };
+  if (
+    profile &&
+    /^\/people\/[^/?#]+\/\d+$/.test(profile.path) &&
+    profile.path.endsWith("/" + profile.id)
+  ) {
+    person.geni = "https://www.geni.com" + profile.path;
+  }
+  const f = profile?.facts;
+  if (f?.Death?.trim()) {
+    person.birth = date(f.Birth);
+    person.death = date(f.Death);
+    person.years = graph.people[id(k)].years;
+  }
+  graph.people[id(k)] = person;
 }
 writeFileSync(new URL("public.json", dir), JSON.stringify(graph));
 // Without a key, refresh only the public graph.
